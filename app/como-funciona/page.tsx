@@ -423,12 +423,14 @@ export default async function ComoFunciona() {
 
       <Secao id="privacidade">
         <ul className="list-disc space-y-1 pl-5">
-          <li>Sem conta, sem e-mail, sem cadastro. Não existe tabela de usuários.</li>
+          <li>A conta é opcional: o site inteiro funciona sem ela. Quem quiser entra com o Google, e a conta guarda só o que o Google
+            envia ao entrar (e-mail, nome e foto), no banco do site (Supabase, em São Paulo). O site não mostra nem usa o nome e a foto.
+            Em <a href="/entrar" className="underline underline-offset-2">Entrar</a>, “Excluir minha conta” apaga tudo, quando você quiser.</li>
           <li>O que você filtra ou procura fica só no seu navegador; o servidor não registra nada.</li>
           <li>Quem você monitora fica guardado só neste navegador (armazenamento local), junto com o que você já viu. Nada disso vai para o
             nosso servidor: o navegador baixa os dados públicos de cada pessoa e compara ali mesmo. Limpar os dados do navegador apaga a lista.</li>
           <li>O botão “Receber avisos” só explica que avisos ainda não existem. Ele não pede nem guarda e-mail, telefone ou qualquer contato.</li>
-          <li>Sem cookies e, nesta versão, sem ferramenta de medição de audiência.</li>
+          <li>Cookies só para quem entra na conta: os de sessão, que o JavaScript da página não lê, e um com o e-mail, para o topo mostrar que você entrou. Sem ferramenta de medição de audiência.</li>
           <li>As fotos são carregadas direto dos servidores oficiais da Câmara, do Senado e do TSE. Esses servidores recebem o pedido da imagem, sem o endereço da página que você está vendo (política de referência <code>same-origin</code>).</li>
         </ul>
       </Secao>

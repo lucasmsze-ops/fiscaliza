@@ -2,12 +2,11 @@ import Link from "next/link";
 import { hrefSecao } from "@/lib/glossario";
 import { RastroNavegacao } from "./BarraVoltar";
 import { CabecalhoCelular } from "./CabecalhoCelular";
-import { EmBreve, IconeConta } from "./EmBreve";
+import { BotaoConta } from "./BotaoConta";
 import { Marca } from "./Marca";
 import { MenuItens } from "./MenuItens";
 import { Rodape } from "./Rodape";
 import { TabBar } from "./TabBar";
-import { BOTAO } from "@/lib/estilo";
 
 /** Dúvidas: o círculo de vidro com "?" que leva ao Como funciona (fora do menu desde 2026-11-14). */
 function Duvidas() {
@@ -20,11 +19,6 @@ function Duvidas() {
     </Link>
   );
 }
-
-/** Entrar: ainda não há conta, então abre o aviso "Em breve" (protótipo Liquid Glass, 2026-11-20). */
-const Entrar = ({ largo = false }: { largo?: boolean }) => (
-  <EmBreve oQue="O login" className={`${BOTAO} pr-4 pl-3 ${largo ? "w-full" : ""}`}><IconeConta />Entrar</EmBreve>
-);
 
 /** De onde vêm os dados: o atalho para a metodologia, embaixo do menu. */
 function CartaoFontes() {
@@ -50,7 +44,7 @@ export function Moldura({ children }: { children: React.ReactNode }) {
           <div className="flex items-center justify-between gap-3 pr-1 pb-4 pl-1"><Marca /><Duvidas /></div>
           <div className="mb-3 h-px bg-borda" />
           <MenuItens />
-          <div className="mt-4"><Entrar largo /></div>
+          <div className="mt-4"><BotaoConta largo /></div>
           <CartaoFontes />
         </nav>
       </aside>
@@ -59,7 +53,7 @@ export function Moldura({ children }: { children: React.ReactNode }) {
         <RastroNavegacao />
         <CabecalhoCelular>
           <Marca />
-          <span className="flex items-center gap-2"><Entrar /><Duvidas /></span>
+          <span className="flex items-center gap-2"><BotaoConta /><Duvidas /></span>
         </CabecalhoCelular>
 
         {children}

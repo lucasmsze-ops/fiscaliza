@@ -15,6 +15,20 @@ Modelo:
 
 ---
 
+## 2026-12-05 · E23z (entrar com o Google, código pronto)
+**Feito:** princípio 3 revisto com o usuário (conta opcional, só com o Google). `lib/conta.ts` (PKCE pelo Supabase Auth com
+`fetch`, sem biblioteca), rotas `/auth/entrar`, `/auth/retorno`, `/auth/sair` e `/auth/excluir`, página `/entrar` (o que é
+guardado, aviso do teste, "Continuar com o Google"; com a conta: e-mail, Sair e Excluir minha conta) e migração 0016
+(`excluir_minha_conta`). O "Entrar" do topo e do menu leva a `/entrar` e vira "Conta" depois de entrar (cookie só com o e-mail;
+os tokens ficam em cookies httpOnly); as páginas seguem estáticas. Privacidade de `/como-funciona` reescrita. Passo a passo em
+`docs/LOGIN.md`. 9 testes novos (157; vetor PKCE do RFC 7636 e a volta só para caminhos do site). No preview: o pedido chega
+ao Supabase, que responde "provider is not enabled" (falta a configuração); Sair e a tela da conta conferidas.
+**Decidido:** o Supabase sempre pede `email profile` ao Google (código do supabase/auth): nome e foto ficam guardados, o que
+está dito em `/entrar` e na Privacidade; o site não os mostra. "Criar cadastro" e "salvar na conta" seguem "Em breve" até a
+parte 2. Provedor de e-mail do Supabase deve ser desligado (só Google).
+**Próximo passo:** o usuário configura Google Cloud (modo Teste, testadores), Supabase (provedor Google, e-mail desligado, URLs
+de retorno) e roda a 0016; depois o push e o teste com um testador em produção.
+
 ## 2026-11-22 · E23h (Cargos e Dicionário)
 **Feito:** `/cargos` (`lib/cargos.ts`): os sete cargos eleitos por esfera, em linhas que abrem, com quantos, mandato, eleição,
 posse, idade mínima, reeleição, salário (Congresso) e o que faz; cada regra com o link para o artigo no Planalto. `/dicionario`:

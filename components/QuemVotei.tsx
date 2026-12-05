@@ -190,7 +190,7 @@ export function QuemVotei() {
         {vagas.map(({ c, i }, n) => <Vaga key={`${c.chave}-${i}`} ano={ano} c={c} i={i} s={s} primeira={n === 0} />)}
         <footer className="flex items-center gap-1.5 border-t border-borda px-5 pt-4 pb-5 text-[13px] text-texto/75">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
-          <span>Fica só neste aparelho. <EmBreve oQue="O login" className="font-semibold text-link">Faça login</EmBreve> para salvar suas informações.</span>
+          <span>Fica só neste aparelho. <EmBreve oQue="Salvar o santinho na conta" className="font-semibold text-link">Salvar na conta</EmBreve> é a próxima entrega.</span>
         </footer>
       </section>
     </div>

@@ -3,7 +3,7 @@
 Cada etapa cabe numa sessão de trabalho (um dia). A ordem importa: cada uma usa o que a
 anterior produziu. Marcar `[x]` quando concluída e registrar a sessão no `DIARIO.md`.
 
-**Etapa atual: E23j** (atualizar esta linha ao avançar; só falta o filtro por tema na aba Propostas do crachá). E23h fechada em 2026-11-22 (`/cargos` e `/dicionario`). E23x e E23y (página do executivo) fechadas em 2026-11-21, antes da E23h, a pedido do usuário. E23g fechada em 2026-11-21 (`/propostas`). E23n fechada em 2026-11-20 (PDFs dos planos na release `planos-2026`). E22 fechada: o run agendado de 04/11 às 17h15 UTC
+**Etapa atual: E23z** (entrar com o Google; pedido de 2026-12-05, antes da E23j). Depois: E23j (só falta o filtro por tema na aba Propostas do crachá). E23h fechada em 2026-11-22 (`/cargos` e `/dicionario`). E23x e E23y (página do executivo) fechadas em 2026-11-21, antes da E23h, a pedido do usuário. E23g fechada em 2026-11-21 (`/propostas`). E23n fechada em 2026-11-20 (PDFs dos planos na release `planos-2026`). E22 fechada: o run agendado de 04/11 às 17h15 UTC
 terminou verde. E22b, E23, E23b, E23c, E23i, E23k, E23l, E23o, E23p, E23q, E23r, E23s, E23t, E23u, E23v e E23w foram feitas adiantadas a pedido do usuário.
 
 Regras de cada etapa:
@@ -755,6 +755,21 @@ junta os termos de `lib/glossario.ts`, sem duplicar.
       métrica leva ao verbete. A página da votação monta "um destaque: ..." a partir do verbete (`fraseTermo`).
 - [x] Links: "Entenda" no topo de `/como-funciona` e "O que faz um senador ›" em cada aba do Mapa.
 - Pronto quando: as duas páginas no ar, com cada regra ligada ao texto oficial.
+
+### E23z · Entrar com o Google (login, parte 1; pedido de 2026-12-05)
+Princípio 3 revisto com o usuário: conta opcional, só com o Google. Supabase Auth sem biblioteca (PKCE por `fetch`).
+Primeiro só para testadores: o app do Google fica no modo "Teste" (até 100 e-mails cadastrados à mão).
+- [x] `lib/conta.ts` e as rotas `/auth/entrar`, `/auth/retorno`, `/auth/sair` e `/auth/excluir` (cookies httpOnly de
+      sessão; renovação pelo refresh token).
+- [x] `/entrar`: o que é guardado, aviso do período de teste, "Continuar com o Google"; com a conta, o e-mail, Sair e
+      Excluir minha conta (migração 0016: `excluir_minha_conta()`, só a própria conta).
+- [x] "Entrar" do topo e do menu leva a `/entrar` (mostra a conta quando a pessoa entrou); "salvar na conta" segue
+      "Em breve" até a parte 2. Privacidade em `/como-funciona` reescrita.
+- [ ] Usuário: cliente OAuth no Google Cloud (modo Teste, testadores), provedor Google e URLs de retorno no Supabase,
+      migração 0016 no SQL Editor (passo a passo em `docs/LOGIN.md`).
+- Pronto quando: um testador entra e sai com o Google em produção, e a exclusão apaga a conta.
+Depois: parte 2 (Monitorando e "Quem votei" na conta) e a newsletter (inscrição própria; envio pelo Gmail para os testadores,
+domínio próprio e Resend antes de abrir ao público).
 
 ### E23i · Crachá completo
 O que falta do crachá do protótipo com dado que já existe: "Votou com o partido?" (orientação do

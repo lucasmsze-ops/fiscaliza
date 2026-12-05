@@ -54,8 +54,8 @@ export function Monitorando() {
 }
 
 /**
- * Convite ao cadastro do protótipo Liquid Glass (2026-11-20). A conta ainda não existe: os dois botões abrem o
- * aviso "Em breve" e nada é pedido nem guardado (exceção ao princípio 5 aceita pelo usuário; CLAUDE.md).
+ * Convite ao cadastro do protótipo Liquid Glass (2026-11-20). Desde a E23z a conta existe (/entrar), mas salvar as
+ * escolhas nela e o resumo por e-mail ainda não: "Criar cadastro" segue "Em breve" e "Já tenho conta" leva a /entrar.
  */
 function Cadastro() {
   return (
@@ -70,8 +70,8 @@ function Cadastro() {
         </div>
       </div>
       <div className="flex gap-2">
-        <EmBreve oQue="O cadastro" className="flex h-[42px] flex-1 items-center justify-center rounded-full bg-destaque text-[15px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">Criar cadastro</EmBreve>
-        <EmBreve oQue="O login" className="vidro flex h-[42px] flex-1 items-center justify-center rounded-full text-[15px] font-semibold text-link">Já tenho conta</EmBreve>
+        <EmBreve oQue="Salvar suas escolhas na conta e o resumo por e-mail" className="flex h-[42px] flex-1 items-center justify-center rounded-full bg-destaque text-[15px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">Criar cadastro</EmBreve>
+        <a href="/entrar?volta=%2Fmonitorando" className="vidro flex h-[42px] flex-1 items-center justify-center rounded-full text-[15px] font-semibold text-link no-underline">Já tenho conta</a>
       </div>
     </section>
   );
