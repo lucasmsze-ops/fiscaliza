@@ -3,7 +3,7 @@
 Cada etapa cabe numa sessão de trabalho (um dia). A ordem importa: cada uma usa o que a
 anterior produziu. Marcar `[x]` quando concluída e registrar a sessão no `DIARIO.md`.
 
-**Etapa atual: E23z** (entrar com o Google; pedido de 2026-12-05, antes da E23j). Depois: E23j (só falta o filtro por tema na aba Propostas do crachá). E23h fechada em 2026-11-22 (`/cargos` e `/dicionario`). E23x e E23y (página do executivo) fechadas em 2026-11-21, antes da E23h, a pedido do usuário. E23g fechada em 2026-11-21 (`/propostas`). E23n fechada em 2026-11-20 (PDFs dos planos na release `planos-2026`). E22 fechada: o run agendado de 04/11 às 17h15 UTC
+**Etapa atual: login, parte 2** (Monitorando e "Quem votei" salvos na conta; detalhar ao começar), depois a newsletter. E23z (entrar com o Google) no ar em 2026-12-05, aberta a qualquer conta Google. E23j (filtro por tema na aba Propostas do crachá) fica para depois. E23h fechada em 2026-11-22 (`/cargos` e `/dicionario`). E23x e E23y (página do executivo) fechadas em 2026-11-21, antes da E23h, a pedido do usuário. E23g fechada em 2026-11-21 (`/propostas`). E23n fechada em 2026-11-20 (PDFs dos planos na release `planos-2026`). E22 fechada: o run agendado de 04/11 às 17h15 UTC
 terminou verde. E22b, E23, E23b, E23c, E23i, E23k, E23l, E23o, E23p, E23q, E23r, E23s, E23t, E23u, E23v e E23w foram feitas adiantadas a pedido do usuário.
 
 Regras de cada etapa:
@@ -767,7 +767,7 @@ Decisão de 2026-12-05: aberto a qualquer conta Google (app publicado no Google 
       "Em breve" até a parte 2. Privacidade em `/como-funciona` reescrita.
 - [x] Usuário: cliente OAuth no Google Cloud (publicado), provedor Google e URLs de retorno no Supabase,
       migração 0016 no SQL Editor (passo a passo em `docs/LOGIN.md`).
-- Pronto quando: qualquer conta Google entra e sai em produção, e a exclusão apaga a conta.
+- Pronto quando: qualquer conta Google entra e sai em produção, e a exclusão apaga a conta. (No ar em 2026-12-05: Entrar, Sair e Excluir testados em produção pelo usuário.)
 Depois: parte 2 (Monitorando e "Quem votei" na conta) e a newsletter (inscrição própria; envio pelo Gmail para os testadores,
 domínio próprio e Resend antes de abrir ao público).
 

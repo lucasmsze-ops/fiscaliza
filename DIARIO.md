@@ -15,6 +15,16 @@ Modelo:
 
 ---
 
+## 2026-12-05 · E23z no ar (entrar com o Google)
+**Feito:** o usuário configurou Google Cloud (cliente OAuth; app publicado, com página inicial, política de privacidade em
+`/como-funciona#privacidade` e o domínio `fiscaliza-rho.vercel.app` autorizado), Supabase (provedor Google, e-mail desligado,
+Site URL e URLs de retorno) e rodou a 0016. Login testado no preview local e, depois do push (0fb2447), em produção: Entrar,
+Sair e Excluir minha conta funcionaram.
+**Decidido:** sem fase de testadores: o app foi publicado e qualquer conta Google entra (`LOGIN_EM_TESTE = false`). A tela do
+Google mostra o domínio do Supabase (o domínio personalizado é pago).
+**Próximo passo:** login, parte 2 (Monitorando e "Quem votei" na conta: tabela com RLS, subir o que está no navegador no primeiro
+login); depois a newsletter.
+
 ## 2026-12-05 · E23z (entrar com o Google, código pronto)
 **Feito:** princípio 3 revisto com o usuário (conta opcional, só com o Google). `lib/conta.ts` (PKCE pelo Supabase Auth com
 `fetch`, sem biblioteca), rotas `/auth/entrar`, `/auth/retorno`, `/auth/sair` e `/auth/excluir`, página `/entrar` (o que é
