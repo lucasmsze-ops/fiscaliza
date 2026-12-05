@@ -3,7 +3,7 @@
 Cada etapa cabe numa sessão de trabalho (um dia). A ordem importa: cada uma usa o que a
 anterior produziu. Marcar `[x]` quando concluída e registrar a sessão no `DIARIO.md`.
 
-**Etapa atual: login, parte 2** (Monitorando e "Quem votei" salvos na conta; detalhar ao começar), depois a newsletter. E23z (entrar com o Google) no ar em 2026-12-05, aberta a qualquer conta Google. E23j (filtro por tema na aba Propostas do crachá) fica para depois. E23h fechada em 2026-11-22 (`/cargos` e `/dicionario`). E23x e E23y (página do executivo) fechadas em 2026-11-21, antes da E23h, a pedido do usuário. E23g fechada em 2026-11-21 (`/propostas`). E23n fechada em 2026-11-20 (PDFs dos planos na release `planos-2026`). E22 fechada: o run agendado de 04/11 às 17h15 UTC
+**Etapa atual: newsletter** (resumo semanal por e-mail; detalhar ao começar). Login, parte 2 (E23za, escolhas na conta) fechada em 2026-12-05. E23z (entrar com o Google) no ar em 2026-12-05, aberta a qualquer conta Google. E23j (filtro por tema na aba Propostas do crachá) fica para depois. E23h fechada em 2026-11-22 (`/cargos` e `/dicionario`). E23x e E23y (página do executivo) fechadas em 2026-11-21, antes da E23h, a pedido do usuário. E23g fechada em 2026-11-21 (`/propostas`). E23n fechada em 2026-11-20 (PDFs dos planos na release `planos-2026`). E22 fechada: o run agendado de 04/11 às 17h15 UTC
 terminou verde. E22b, E23, E23b, E23c, E23i, E23k, E23l, E23o, E23p, E23q, E23r, E23s, E23t, E23u, E23v e E23w foram feitas adiantadas a pedido do usuário.
 
 Regras de cada etapa:
@@ -770,6 +770,17 @@ Decisão de 2026-12-05: aberto a qualquer conta Google (app publicado no Google 
 - Pronto quando: qualquer conta Google entra e sai em produção, e a exclusão apaga a conta. (No ar em 2026-12-05: Entrar, Sair e Excluir testados em produção pelo usuário.)
 Depois: parte 2 (Monitorando e "Quem votei" na conta) e a newsletter (inscrição própria; envio pelo Gmail para os testadores,
 domínio próprio e Resend antes de abrir ao público).
+
+### E23za · Escolhas na conta (login, parte 2; pedido de 2026-12-05)
+- [x] Tabela `escolhas_conta` (migração 0017): uma linha por conta com o Monitorando e o "Quem votei" no formato do
+      localStorage; RLS (só a própria linha), apagada com a conta, limite de tamanho.
+- [x] `/api/escolhas` (GET e PUT com o token da pessoa; `lib/escolhas-conta.ts` valida o formato) e `lib/sincronizar-conta.ts`:
+      lê a conta uma vez por aba; na primeira vez no aparelho, soma navegador e conta (pessoas e vistos somados; no "Quem votei",
+      a conta vale por cargo e o navegador preenche o que falta); depois a conta manda; grava 1,5 s depois de cada mudança.
+      Sair grava o que faltava e limpa o navegador. Sessão vencida apaga os cookies.
+- [x] Textos: cartão do Monitorando ("Salvo na sua conta"), rodapés do "Quem votei" e do Monitorando, `/entrar`, Privacidade.
+- Pronto quando: entrar sobe o que estava no navegador, a mudança chega à conta, sair limpa o aparelho e entrar de novo traz
+  tudo de volta. (Testado no preview com a conta do usuário em 2026-12-05.)
 
 ### E23i · Crachá completo
 O que falta do crachá do protótipo com dado que já existe: "Votou com o partido?" (orientação do

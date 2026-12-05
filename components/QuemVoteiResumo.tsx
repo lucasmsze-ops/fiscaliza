@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { CARGOS, ELEICOES } from "@/lib/quem-votei";
+import { useComConta } from "./BotaoConta";
 import { useSantinho } from "@/lib/quem-votei-estado";
 import { NOME_UF } from "@/lib/regioes";
 import { BOTAO_PRINCIPAL } from "@/lib/estilo";
@@ -20,6 +21,7 @@ const VAGAS = ORDEM.flatMap((k) => { const c = CARGOS.find((x) => x.chave === k)
  */
 export function QuemVoteiResumo() {
   const s = useSantinho(ELEICAO.ano);
+  const comConta = useComConta();
   const [aberto, setAberto] = useState(false);
   const feitos = VAGAS.filter(({ c, i }) => (s.escolhas[c.chave]?.length ?? 0) > i).length;
   return (
@@ -28,7 +30,7 @@ export function QuemVoteiResumo() {
         <div className="grid min-w-0 flex-1 gap-[3px]">
           <span className="text-[11px] font-bold tracking-[1.6px] text-suave uppercase">Eleição {ELEICAO.ano}{s.uf && NOME_UF[s.uf] ? ` · ${NOME_UF[s.uf]}` : ""}</span>
           <h2 id="ini-santinho" className="text-[22px] leading-[26px] font-extrabold tracking-[-0.4px]">Quem votei?</h2>
-          <span className="text-[13px] text-suave">{feitos} de {VAGAS.length} escolhidos · fica só neste aparelho</span>
+          <span className="text-[13px] text-suave">{feitos} de {VAGAS.length} escolhidos · {comConta ? "salvo na sua conta" : "fica só neste aparelho"}</span>
         </div>
         <button type="button" aria-expanded={aberto} aria-controls="ini-santinho-lista" onClick={() => setAberto(!aberto)}
           className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full border border-white/16 bg-white/8 px-3 text-[13px] font-semibold text-texto hover:bg-preench-forte">

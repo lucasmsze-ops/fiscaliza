@@ -30,7 +30,8 @@ passos são feitos à mão, nas contas do projeto. A ordem importa: Google, depo
 
 ## 3. Migração
 
-Rodar `supabase/migrations/0016_conta.sql` no SQL Editor (função `excluir_minha_conta`, usada por "Excluir minha conta").
+Rodar `supabase/migrations/0016_conta.sql` no SQL Editor (função `excluir_minha_conta`, usada por "Excluir minha conta") e,
+para as escolhas na conta (E23za), `0017_escolhas_conta.sql`.
 
 ## 4. Publicar e testar
 

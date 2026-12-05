@@ -14,7 +14,7 @@ import { manchete } from "@/lib/titulo";
 import { ChipPartido } from "./ChipPartido";
 import { normalizar } from "@/lib/texto";
 import type { TipoVoto } from "@/lib/types";
-import { EmBreve } from "./EmBreve";
+import { useComConta } from "./BotaoConta";
 import { QuemVotei } from "./QuemVotei";
 import { SEGMENTO, SEGMENTO_ON, SEGMENTOS, TITULO_PAGINA } from "@/lib/estilo";
 
@@ -54,10 +54,12 @@ export function Monitorando() {
 }
 
 /**
- * Convite ao cadastro do protótipo Liquid Glass (2026-11-20). Desde a E23z a conta existe (/entrar), mas salvar as
- * escolhas nela e o resumo por e-mail ainda não: "Criar cadastro" segue "Em breve" e "Já tenho conta" leva a /entrar.
+ * Convite ao cadastro do protótipo Liquid Glass (2026-11-20). Com a conta (login, parte 2), as escolhas já ficam salvas nela e
+ * o cartão só diz isso; o resumo semanal por e-mail ainda é "Em breve". Sem conta, os dois botões levam a /entrar (entrar com o
+ * Google é o cadastro).
  */
 function Cadastro() {
+  const comConta = useComConta();
   return (
     <section aria-labelledby="cad-titulo" className="vidro grid gap-3 rounded-[24px] p-4">
       <div className="flex gap-3">
@@ -65,14 +67,22 @@ function Cadastro() {
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9.5" /><circle cx="12" cy="10" r="3.2" /><path d="M6.2 18.6a6.6 6.6 0 0 1 11.6 0" /></svg>
         </span>
         <div className="grid min-w-0 gap-1">
-          <h2 id="cad-titulo" className="text-[17px] font-bold">Crie seu cadastro</h2>
-          <p className="text-[13px] leading-[18px] text-texto/75">Salve suas escolhas em qualquer aparelho e receba toda semana um resumo, por e-mail, do que os políticos que você monitora fizeram.</p>
+          <h2 id="cad-titulo" className="text-[17px] font-bold">{comConta ? "Salvo na sua conta" : "Crie seu cadastro"}</h2>
+          <p className="text-[13px] leading-[18px] text-texto/75">
+            {comConta
+              ? "Quem você monitora e o seu “Quem votei” aparecem em qualquer aparelho em que você entrar. O resumo semanal por e-mail vem em breve."
+              : "Salve suas escolhas em qualquer aparelho e, em breve, receba toda semana um resumo, por e-mail, do que os políticos que você monitora fizeram."}
+          </p>
         </div>
       </div>
-      <div className="flex gap-2">
-        <EmBreve oQue="Salvar suas escolhas na conta e o resumo por e-mail" className="flex h-[42px] flex-1 items-center justify-center rounded-full bg-destaque text-[15px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">Criar cadastro</EmBreve>
-        <a href="/entrar?volta=%2Fmonitorando" className="vidro flex h-[42px] flex-1 items-center justify-center rounded-full text-[15px] font-semibold text-link no-underline">Já tenho conta</a>
-      </div>
+      {comConta ? (
+        <a href="/entrar" className="vidro flex h-[42px] items-center justify-center rounded-full text-[15px] font-semibold text-link no-underline">Ver minha conta</a>
+      ) : (
+        <div className="flex gap-2">
+          <a href="/entrar?volta=%2Fmonitorando" className="flex h-[42px] flex-1 items-center justify-center rounded-full bg-destaque text-[15px] font-semibold text-white no-underline shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] hover:text-white">Criar cadastro</a>
+          <a href="/entrar?volta=%2Fmonitorando" className="vidro flex h-[42px] flex-1 items-center justify-center rounded-full text-[15px] font-semibold text-link no-underline">Já tenho conta</a>
+        </div>
+      )}
     </section>
   );
 }
@@ -139,6 +149,7 @@ type AbaFeed = "votos" | "projetos" | "leis" | "noticias";
 
 /** Aba "Monitorando" (protótipo Liquid Glass): quem a pessoa monitora e a linha do tempo de votos, projetos, leis e notícias. */
 function AbaMonitorando() {
+  const comConta = useComConta();
   const e = useMonitorando();
   const santinho = useSantinho(ELEICOES[0].ano);
   const [carga, setCarga] = useState<Carga>({});
@@ -311,7 +322,7 @@ function AbaMonitorando() {
           </ol>
         )}
         {feed.length > lim && <button type="button" onClick={() => setLim(lim + 20)} className="h-9 justify-self-center rounded-full border border-white/16 bg-white/10 px-4 text-[15px] font-semibold text-link">Ver mais ({feed.length - lim})</button>}
-        <p className="px-1 text-xs text-suave">As votações e propostas mais recentes de cada pessoa, como nos crachás; notícias só das agências oficiais da Câmara e do Senado. A lista fica só neste navegador.</p>
+        <p className="px-1 text-xs text-suave">As votações e propostas mais recentes de cada pessoa, como nos crachás; notícias só das agências oficiais da Câmara e do Senado. {comConta ? "A lista fica salva na sua conta." : "A lista fica só neste navegador."}</p>
       </>}
     </div>
   );

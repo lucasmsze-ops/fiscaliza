@@ -427,8 +427,10 @@ export default async function ComoFunciona() {
             envia ao entrar (e-mail, nome e foto), no banco do site (Supabase, em São Paulo). O site não mostra nem usa o nome e a foto.
             Em <a href="/entrar" className="underline underline-offset-2">Entrar</a>, “Excluir minha conta” apaga tudo, quando você quiser.</li>
           <li>O que você filtra ou procura fica só no seu navegador; o servidor não registra nada.</li>
-          <li>Quem você monitora fica guardado só neste navegador (armazenamento local), junto com o que você já viu. Nada disso vai para o
-            nosso servidor: o navegador baixa os dados públicos de cada pessoa e compara ali mesmo. Limpar os dados do navegador apaga a lista.</li>
+          <li>Quem você monitora e o seu “Quem votei” ficam guardados neste navegador (armazenamento local), junto com o que você já viu.
+            Sem conta, nada disso vai para o servidor: o navegador baixa os dados públicos de cada pessoa e compara ali mesmo, e limpar os
+            dados do navegador apaga a lista. Com a conta, uma cópia fica salva nela, que só você lê e altera, para aparecer em outros
+            aparelhos; ao sair, a lista sai deste navegador e continua na conta.</li>
           <li>O botão “Receber avisos” só explica que avisos ainda não existem. Ele não pede nem guarda e-mail, telefone ou qualquer contato.</li>
           <li>Cookies só para quem entra na conta: os de sessão, que o JavaScript da página não lê, e um com o e-mail, para o topo mostrar que você entrou. Sem ferramenta de medição de audiência.</li>
           <li>As fotos são carregadas direto dos servidores oficiais da Câmara, do Senado e do TSE. Esses servidores recebem o pedido da imagem, sem o endereço da página que você está vendo (política de referência <code>same-origin</code>).</li>

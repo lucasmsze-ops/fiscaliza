@@ -8,7 +8,7 @@ import { definirUf, escolher, tirar, useSantinho } from "@/lib/quem-votei-estado
 import { NOME_UF } from "@/lib/regioes";
 import { normalizar } from "@/lib/texto";
 import { ChipPartido } from "./ChipPartido";
-import { EmBreve } from "./EmBreve";
+import { useComConta } from "./BotaoConta";
 
 const ufsOrdenadas = Object.keys(NOME_UF).sort((x, y) => NOME_UF[x]!.localeCompare(NOME_UF[y]!, "pt-BR"));
 
@@ -146,11 +146,12 @@ const SELECT = "vidro h-11 w-full appearance-none rounded-full px-3.5 text-base 
 /**
  * Aba "Quem votei" (pedido de 2026-11-19; santinho em ingresso do protótipo Liquid Glass, E23s): por eleição (por
  * enquanto só a de 2026), do cargo mais alto ao mais baixo; quem foi eleito entra no Monitorando, onde fica o que
- * aconteceu com eles. Tudo só neste navegador.
+ * aconteceu com eles. Fica neste navegador e, com a conta, nela também.
  */
 export function QuemVotei() {
   const [ano, setAno] = useState<AnoEleicao>(ELEICOES[0].ano);
   const s = useSantinho(ano);
+  const comConta = useComConta();
   const vagas = ORDEM.flatMap((k) => { const c = CARGOS.find((x) => x.chave === k)!; return Array.from({ length: c.vagas }, (_, i) => ({ c, i })); });
   const feitas = vagas.filter(({ c, i }) => c.acompanha && (s.escolhas[c.chave]?.length ?? 0) > i).length;
   const total = vagas.filter(({ c }) => c.acompanha).length;
@@ -190,7 +191,9 @@ export function QuemVotei() {
         {vagas.map(({ c, i }, n) => <Vaga key={`${c.chave}-${i}`} ano={ano} c={c} i={i} s={s} primeira={n === 0} />)}
         <footer className="flex items-center gap-1.5 border-t border-borda px-5 pt-4 pb-5 text-[13px] text-texto/75">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
-          <span>Fica só neste aparelho. <EmBreve oQue="Salvar o santinho na conta" className="font-semibold text-link">Salvar na conta</EmBreve> é a próxima entrega.</span>
+          <span>{comConta
+            ? <>Salvo na sua conta: aparece em qualquer aparelho em que você entrar.</>
+            : <>Fica só neste aparelho. <a href="/entrar?volta=%2Fmonitorando" className="font-semibold text-link no-underline">Entre com o Google</a> para salvar na sua conta.</>}</span>
         </footer>
       </section>
     </div>

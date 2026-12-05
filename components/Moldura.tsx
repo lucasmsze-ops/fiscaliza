@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { hrefSecao } from "@/lib/glossario";
 import { RastroNavegacao } from "./BarraVoltar";
+import { SincronizarConta } from "./SincronizarConta";
 import { CabecalhoCelular } from "./CabecalhoCelular";
 import { BotaoConta } from "./BotaoConta";
 import { Marca } from "./Marca";
@@ -51,6 +52,7 @@ export function Moldura({ children }: { children: React.ReactNode }) {
 
       <div className="min-w-0 flex-1">
         <RastroNavegacao />
+        <SincronizarConta />
         <CabecalhoCelular>
           <Marca />
           <span className="flex items-center gap-2"><BotaoConta /><Duvidas /></span>

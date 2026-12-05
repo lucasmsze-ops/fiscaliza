@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * O santinho do "Quem votei", só neste navegador (CLAUDE.md, princípio 3): localStorage, nunca vai para
- * o servidor. Mesmo desenho de lib/monitorando.ts. Ao escolher alguém eleito, ele entra também no
+ * O santinho do "Quem votei", no localStorage deste navegador; com a conta, copiado para ela por
+ * lib/sincronizar-conta.ts (login, parte 2). Mesmo desenho de lib/monitorando.ts. Ao escolher alguém eleito, ele entra também no
  * Monitorando; ao tirar do santinho, continua monitorado (decisão do usuário de 2026-11-19).
  */
 import { useSyncExternalStore } from "react";
@@ -10,7 +10,8 @@ import { garantir } from "./monitorando";
 import { CARGOS, type AnoEleicao, type CargoSantinho, type Escolha, type Santinho } from "./quem-votei";
 
 const CHAVE = "fiscaliza:quem-votei:v1";
-const EVENTO = "fiscaliza:quem-votei";
+export const EVENTO_QUEM_VOTEI = "fiscaliza:quem-votei";
+const EVENTO = EVENTO_QUEM_VOTEI;
 type Estado = Partial<Record<AnoEleicao, Santinho>>;
 const VAZIO: Estado = {};
 export const SANTINHO_VAZIO: Santinho = { uf: null, escolhas: {} };
@@ -66,3 +67,8 @@ export function escolher(ano: AnoEleicao, cargo: CargoSantinho, x: Escolha) {
 
 export const tirar = (ano: AnoEleicao, cargo: CargoSantinho, id: string) =>
   mudar(ano, (s) => ({ ...s, escolhas: { ...s.escolhas, [cargo]: (s.escolhas[cargo] ?? []).filter((y) => y.id !== id) } }));
+
+/** O estado inteiro (para a conta) e a troca do estado inteiro (o que veio da conta). */
+export const estadoQuemVotei = (): Estado => ler();
+export const substituirQuemVotei = (e: Estado) => gravar(() => e);
+export const limparQuemVotei = () => gravar(() => VAZIO);

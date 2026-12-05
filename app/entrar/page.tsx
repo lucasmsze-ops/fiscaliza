@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { BarraVoltar } from "@/components/BarraVoltar";
+import { FormularioExcluir, FormularioSair } from "@/components/FormulariosConta";
 import { COOKIE, LOGIN_EM_TESTE, voltaSegura } from "@/lib/conta";
 import { hrefSecao } from "@/lib/glossario";
-import { BOTAO, BOTAO_PRINCIPAL, TITULO_PAGINA } from "@/lib/estilo";
+import { BOTAO_PRINCIPAL, TITULO_PAGINA } from "@/lib/estilo";
 
 // Entrar com o Google e a conta da pessoa (E23z). Lê os cookies, então é dinâmica (só esta página e as rotas /auth).
 export const metadata: Metadata = {
@@ -22,7 +23,7 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<R
   const q = await searchParams;
   const jar = await cookies();
   const email = jar.has(COOKIE.renovar) ? decodeURIComponent(jar.get(COOKIE.conta)?.value ?? "") : null;
-  const aviso = q.erro ? AVISOS[q.erro] : q.excluida ? "Conta excluída. O e-mail, o nome e a foto que o Google enviou foram apagados." : q.saiu ? "Você saiu da conta neste aparelho." : null;
+  const aviso = q.erro ? AVISOS[q.erro] : q.excluida ? "Conta excluída. O e-mail, o nome e a foto que o Google enviou e as escolhas salvas na conta foram apagados." : q.saiu ? "Você saiu da conta neste aparelho." : null;
 
   return (
     <>
@@ -37,24 +38,23 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<R
         <section className="vidro grid gap-4 rounded-card p-4">
           <p className="text-[15px] leading-[21px] text-texto/85">Você entrou com o Google{email ? <> como <strong className="text-texto">{email}</strong></> : ""}.</p>
           <p className="text-[13px] leading-[18px] text-suave">
-            Por enquanto, quem você monitora e o seu “Quem votei” continuam só neste aparelho. Salvar na conta é a próxima entrega.
+            Quem você monitora e o seu “Quem votei” ficam salvos na conta e aparecem em qualquer aparelho em que você entrar. Ao sair,
+            saem deste aparelho e continuam na conta.
           </p>
-          <form action="/auth/sair" method="post"><button type="submit" className={`${BOTAO} w-full`}>Sair</button></form>
+          <FormularioSair />
           <details className="group border-t border-borda pt-3">
             <summary className="cursor-pointer list-none text-[15px] font-semibold text-[#FF7A70] [&::-webkit-details-marker]:hidden">Excluir minha conta</summary>
             <div className="grid gap-3 pt-3">
-              <p className="text-[13px] leading-[18px] text-suave">Apaga a conta e tudo o que ela guarda (e-mail, nome e foto do Google). Não dá para desfazer; você pode criar outra depois.</p>
-              <form action="/auth/excluir" method="post">
-                <button type="submit" className="inline-flex h-11 w-full items-center justify-center rounded-full bg-[rgba(255,69,58,0.22)] text-[15px] font-semibold text-[#FF7A70] hover:bg-[rgba(255,69,58,0.32)]">Excluir de vez</button>
-              </form>
+              <p className="text-[13px] leading-[18px] text-suave">Apaga a conta e tudo o que ela guarda (e-mail, nome e foto do Google, quem você monitora e o seu “Quem votei”). O que estiver neste aparelho continua aqui. Não dá para desfazer; você pode criar outra depois.</p>
+              <FormularioExcluir />
             </div>
           </details>
         </section>
       ) : (
         <section className="vidro grid gap-4 rounded-card p-4">
           <p className="text-[15px] leading-[21px] text-texto/85">
-            A conta é opcional: o site inteiro funciona sem ela. Com a conta, quem você monitora e o seu “Quem votei” vão poder ficar
-            salvos em qualquer aparelho (próxima entrega).
+            A conta é opcional: o site inteiro funciona sem ela. Com a conta, quem você monitora e o seu “Quem votei” ficam salvos e
+            aparecem em qualquer aparelho. O que você já marcou neste aparelho vai junto para a conta quando você entrar.
           </p>
           {LOGIN_EM_TESTE && (
             <p className="rounded-xl bg-preench p-3 text-[13px] leading-[18px] text-texto/80">
@@ -66,8 +66,8 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<R
             Continuar com o Google
           </a>
           <p className="text-[13px] leading-[18px] text-suave">
-            O que fica guardado: o e-mail, o nome e a foto que o Google envia ao entrar (o site não mostra nem usa nome e foto). Nenhum
-            outro dado. Você pode excluir a conta quando quiser. Detalhes em{" "}
+            O que fica guardado: o e-mail, o nome e a foto que o Google envia ao entrar (o site não mostra nem usa nome e foto), quem
+            você monitora e o seu “Quem votei”. Nenhum outro dado. Você pode excluir a conta quando quiser. Detalhes em{" "}
             <Link href={hrefSecao("privacidade")} className="underline underline-offset-2">Privacidade</Link>.
           </p>
         </section>

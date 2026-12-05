@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * Quem a pessoa monitora, só neste navegador (CLAUDE.md, princípio 3: sem conta, sem e-mail). Fica
- * no localStorage; nunca vai para o servidor. Se o navegador bloquear o armazenamento (aba anônima,
- * dados limpos), a lista some e tudo continua funcionando.
+ * Quem a pessoa monitora, no localStorage deste navegador. Sem conta, nunca vai para o servidor; com a conta
+ * (login, parte 2), lib/sincronizar-conta.ts copia o estado para a conta a cada mudança e o traz de volta ao entrar.
+ * Se o navegador bloquear o armazenamento (aba anônima, dados limpos), a lista some e tudo continua funcionando.
  *
  * `vistos`: chaves dos votos e propostas que a pessoa já viu (lib/acompanhar.ts). Quem acabou de ser
  * adicionado entra com `base: false`: na primeira carga, o que ele já tinha vira "visto", para a
@@ -16,7 +16,8 @@ export interface Acompanhado { id: string; nome: string; desde: string; base: bo
 export interface EstadoMonitorando { pessoas: Acompanhado[]; vistos: string[] }
 
 const CHAVE = "fiscaliza:monitorando:v1";
-const EVENTO = "fiscaliza:monitorando";
+export const EVENTO_MONITORANDO = "fiscaliza:monitorando";
+const EVENTO = EVENTO_MONITORANDO;
 const VAZIO: EstadoMonitorando = { pessoas: [], vistos: [] };
 
 let cache: { texto: string | null; valor: EstadoMonitorando } = { texto: null, valor: VAZIO };
@@ -68,6 +69,10 @@ export function alternar(id: string, nome: string) {
 }
 
 export function limpar() { gravar(() => VAZIO); }
+
+/** O estado inteiro (para a conta) e a troca do estado inteiro (o que veio da conta). */
+export const estadoMonitorando = () => ler();
+export const substituirMonitorando = (e: EstadoMonitorando) => gravar(() => e);
 
 /** Marca chaves como vistas; com `base`, também registra que a primeira carga dessas pessoas já foi feita. */
 export function marcarVistos(chaves: string[], base: string[] = []) {

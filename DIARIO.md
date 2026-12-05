@@ -15,6 +15,17 @@ Modelo:
 
 ---
 
+## 2026-12-05 · E23za (escolhas na conta)
+**Feito:** migração 0017 (`escolhas_conta`, RLS, rodada pelo usuário), `/api/escolhas`, `lib/escolhas-conta.ts` (validação e soma)
+e `lib/sincronizar-conta.ts` (lê a conta uma vez por aba, soma na primeira vez no aparelho, grava a cada mudança, Sair limpa o
+navegador). Textos que diziam "só neste aparelho" mudam com a conta. 10 testes novos (167). Testado no preview com a conta do
+usuário: o que estava no navegador subiu, tirar alguém chegou à conta em segundos (com os vistos), Sair limpou o navegador e
+entrar de novo trouxe tudo de volta.
+**Decidido:** a conta guarda o estado inteiro do navegador (mesmo formato), não tabelas por item: simples e suficiente para a
+newsletter ler quem cada pessoa monitora. Sair limpa o aparelho (computador compartilhado); Excluir mantém o que está no aparelho.
+Rota de escolhas com sessão vencida apaga os cookies (o "Conta" não fica preso a uma conta excluída).
+**Próximo passo:** newsletter: inscrição própria (desmarcada), resumo semanal montado pelo cron, envio pelo Gmail no começo.
+
 ## 2026-12-05 · E23z no ar (entrar com o Google)
 **Feito:** o usuário configurou Google Cloud (cliente OAuth; app publicado, com página inicial, política de privacidade em
 `/como-funciona#privacidade` e o domínio `fiscaliza-rho.vercel.app` autorizado), Supabase (provedor Google, e-mail desligado,

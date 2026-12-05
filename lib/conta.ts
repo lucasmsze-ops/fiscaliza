@@ -106,3 +106,37 @@ export async function acessoAtual(req: NextRequest): Promise<{ acesso: string; r
   const s = renovar ? await renovarSessao(renovar) : null;
   return s ? { acesso: s.acesso, renovada: s } : null;
 }
+
+// ---------- Escolhas na conta (login, parte 2; tabela escolhas_conta, migração 0017) ----------
+
+/** Id da pessoa (`sub`) no token. Sem conferir a assinatura: quem confere é o Supabase, e o RLS só deixa a própria linha. */
+export function usuarioDoToken(acesso: string): string | null {
+  try {
+    const sub = (JSON.parse(Buffer.from(acesso.split(".")[1] ?? "", "base64url").toString("utf8")) as { sub?: unknown }).sub;
+    return typeof sub === "string" && /^[0-9a-f-]{36}$/i.test(sub) ? sub : null;
+  } catch { return null; }
+}
+
+/** A linha da pessoa: `undefined` = ainda não existe; null = falhou. */
+export async function lerEscolhas(acesso: string): Promise<{ monitorando: unknown; quem_votei: unknown } | undefined | null> {
+  const id = usuarioDoToken(acesso);
+  if (!id) return null;
+  const { url, headers } = comoPessoa(acesso);
+  const r = await fetch(`${url}/rest/v1/escolhas_conta?select=monitorando,quem_votei&usuario=eq.${id}`, { headers, cache: "no-store", signal: AbortSignal.timeout(15_000) });
+  if (!r.ok) return null;
+  const linhas = (await r.json()) as { monitorando: unknown; quem_votei: unknown }[];
+  return linhas[0];
+}
+
+export async function gravarEscolhas(acesso: string, e: { monitorando: unknown; quemVotei: unknown }): Promise<boolean> {
+  const id = usuarioDoToken(acesso);
+  if (!id) return false;
+  const { url, headers } = comoPessoa(acesso);
+  const r = await fetch(`${url}/rest/v1/escolhas_conta?on_conflict=usuario`, {
+    method: "POST",
+    headers: { ...headers, Prefer: "resolution=merge-duplicates,return=minimal" },
+    body: JSON.stringify({ usuario: id, monitorando: e.monitorando, quem_votei: e.quemVotei, atualizado_em: new Date().toISOString() }),
+    signal: AbortSignal.timeout(15_000),
+  });
+  return r.ok;
+}
