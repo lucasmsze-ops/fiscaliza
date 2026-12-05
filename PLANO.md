@@ -758,16 +758,16 @@ junta os termos de `lib/glossario.ts`, sem duplicar.
 
 ### E23z · Entrar com o Google (login, parte 1; pedido de 2026-12-05)
 Princípio 3 revisto com o usuário: conta opcional, só com o Google. Supabase Auth sem biblioteca (PKCE por `fetch`).
-Primeiro só para testadores: o app do Google fica no modo "Teste" (até 100 e-mails cadastrados à mão).
+Decisão de 2026-12-05: aberto a qualquer conta Google (app publicado no Google Cloud), sem fase de testadores.
 - [x] `lib/conta.ts` e as rotas `/auth/entrar`, `/auth/retorno`, `/auth/sair` e `/auth/excluir` (cookies httpOnly de
       sessão; renovação pelo refresh token).
 - [x] `/entrar`: o que é guardado, aviso do período de teste, "Continuar com o Google"; com a conta, o e-mail, Sair e
       Excluir minha conta (migração 0016: `excluir_minha_conta()`, só a própria conta).
 - [x] "Entrar" do topo e do menu leva a `/entrar` (mostra a conta quando a pessoa entrou); "salvar na conta" segue
       "Em breve" até a parte 2. Privacidade em `/como-funciona` reescrita.
-- [ ] Usuário: cliente OAuth no Google Cloud (modo Teste, testadores), provedor Google e URLs de retorno no Supabase,
+- [x] Usuário: cliente OAuth no Google Cloud (publicado), provedor Google e URLs de retorno no Supabase,
       migração 0016 no SQL Editor (passo a passo em `docs/LOGIN.md`).
-- Pronto quando: um testador entra e sai com o Google em produção, e a exclusão apaga a conta.
+- Pronto quando: qualquer conta Google entra e sai em produção, e a exclusão apaga a conta.
 Depois: parte 2 (Monitorando e "Quem votei" na conta) e a newsletter (inscrição própria; envio pelo Gmail para os testadores,
 domínio próprio e Resend antes de abrir ao público).
 

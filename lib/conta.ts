@@ -13,8 +13,8 @@ import { createHash, randomBytes } from "node:crypto";
 import type { NextRequest, NextResponse } from "next/server";
 import { cliente } from "./supabase";
 
-/** Enquanto o app OAuth do Google está no modo "Teste": só os e-mails cadastrados lá conseguem entrar. */
-export const LOGIN_EM_TESTE = true;
+/** true enquanto o app OAuth do Google está no modo "Teste" (só os e-mails cadastrados lá entram). Publicado em 2026-12-05: aberto a todos. */
+export const LOGIN_EM_TESTE = false;
 
 export const COOKIE = {
   verificador: "fz_verificador",
