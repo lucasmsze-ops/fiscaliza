@@ -4,12 +4,22 @@
  * A pauta muda: véspera e dia dizem "está na pauta", nunca "vai ser votado" (CLAUDE.md, "Avisos por e-mail").
  */
 import { CINZA, escapar, FONTE, foto, maiuscula, MESES, plural, ROTULO_VOTO, selo, TOM_VOTO, type Email } from "./resumo-semanal";
+import type { Passo } from "./caminho";
 import { manchete } from "./titulo";
 import { textoOficial } from "./texto";
 import type { TipoVoto } from "./types";
 import { tipoPorExtenso } from "./votacao";
 
 type Casa = "camara" | "senado";
+
+/** O caminho da matéria até virar lei (lib/caminho.ts), com a situação oficial que o cron leu. */
+export interface CaminhoAviso {
+  passos: Passo[];
+  /** "Situação na Câmara em 18/12: Aguardando Deliberação." */
+  situacao: string | null;
+  /** Quando o texto votado é de outra matéria (apensada): "O texto votado foi o da PEC 26/2026, do Senado, que tramita junto." */
+  nota: string | null;
+}
 
 /** Um item da pauta (tabela `pauta`) que a pessoa marcou, ou em que entrou o projeto que ela marcou. */
 export interface ItemPautaAviso {
@@ -66,6 +76,45 @@ const linkSecundario = (href: string, texto: string) =>
 const rotulo = (texto: string) =>
   `<div style="font-size:12px;line-height:16px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:${CINZA};padding:0 0 8px">${escapar(texto)}</div>`;
 
+const ICONE: Record<Passo["estado"], { fundo: string; borda: string; cor: string; marca: string }> = {
+  feito: { fundo: "#639922", borda: "#639922", cor: "#FFFFFF", marca: "&#10003;" },
+  agora: { fundo: "#0A84FF", borda: "#0A84FF", cor: "#FFFFFF", marca: "&#9679;" },
+  proximo: { fundo: "#FFFFFF", borda: "#0A84FF", cor: "#0A84FF", marca: "&#8250;" },
+  falta: { fundo: "#FFFFFF", borda: "#C7C7CC", cor: "#C7C7CC", marca: "" },
+  talvez: { fundo: "#FFFFFF", borda: "#D1D1D6", cor: "#AEAEB2", marca: "?" },
+  parou: { fundo: "#E24B4A", borda: "#E24B4A", cor: "#FFFFFF", marca: "&#10005;" },
+};
+const ROTULO_ESTADO: Partial<Record<Passo["estado"], string>> = { agora: "Agora", proximo: "Próximo passo", talvez: "Só se acontecer", parou: "Parou aqui" };
+
+/** Linha do tempo vertical em tabela (Gmail e Outlook não desenham linhas por CSS posicionado). */
+function cartaoCaminho(c: CaminhoAviso): string {
+  const linhas = c.passos.map((p, i) => {
+    const ic = ICONE[p.estado];
+    const forte = p.estado === "agora" || p.estado === "proximo" || p.estado === "parou";
+    const corTitulo = p.estado === "falta" || p.estado === "talvez" ? "#8E8E93" : "#1C1C1E";
+    const rot = ROTULO_ESTADO[p.estado];
+    const ligacao = i < c.passos.length - 1
+      ? `<tr><td width="24" align="center" style="padding:0"><div style="width:2px;height:14px;background:${p.estado === "feito" ? "#639922" : "#E5E5EA"};font-size:0;line-height:0">&nbsp;</div></td><td></td></tr>` : "";
+    return `<tr><td width="24" valign="top" align="center" style="padding:0">
+<div style="width:20px;height:20px;border-radius:10px;border:2px solid ${ic.borda};background:${ic.fundo};color:${ic.cor};font-size:12px;line-height:20px;font-weight:700;text-align:center">${ic.marca || "&nbsp;"}</div></td>
+<td valign="top" style="padding:1px 0 0 10px">
+${rot ? `<div style="font-size:11px;line-height:14px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:${p.estado === "parou" ? "#A32D2D" : p.estado === "talvez" ? "#8E8E93" : "#0A63C9"}">${rot}</div>` : ""}
+<div style="font-size:15px;line-height:20px;font-weight:${forte ? 700 : 500};color:${corTitulo}${p.estado === "talvez" ? ";font-style:italic" : ""}">${escapar(p.titulo)}</div>
+${p.detalhe ? `<div style="font-size:13px;line-height:18px;color:${CINZA};margin-top:2px">${escapar(p.detalhe)}</div>` : ""}
+</td></tr>${ligacao}`;
+  }).join("\n");
+  return cartao(`${rotulo("Caminho até virar lei")}
+${c.nota ? `<div style="font-size:13px;line-height:18px;color:#3A3A3C;margin:0 0 12px">${escapar(c.nota)}</div>` : ""}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${linhas}</table>
+${c.situacao ? `<div style="font-size:12px;line-height:17px;color:#8E8E93;margin-top:12px">${escapar(c.situacao)}</div>` : ""}`);
+}
+
+const SIMBOLO: Record<Passo["estado"], string> = { feito: "[feito]", agora: "[agora]", proximo: "[próximo]", falta: "[falta]", talvez: "[só se acontecer]", parou: "[parou]" };
+function textoCaminho(c: CaminhoAviso | null | undefined): string[] {
+  if (!c) return [];
+  return ["", "Caminho até virar lei:", ...(c.nota ? [c.nota] : []), ...c.passos.map((p) => `${SIMBOLO[p.estado]} ${p.titulo}${p.detalhe ? `: ${p.detalhe}` : ""}`), ...(c.situacao ? [c.situacao] : [])];
+}
+
 function cartao(conteudo: string): string {
   return `<tr><td style="padding:12px 0 0">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF;border-radius:16px;border:1px solid #E5E5EA"><tr><td style="padding:18px">${conteudo}</td></tr></table>
@@ -109,7 +158,7 @@ const MOTIVO = "Você recebe este aviso porque marcou esta matéria no Fiscaliza
 const MOTIVO_RESULTADO = "Você recebe este aviso porque marcou esta matéria no Fiscaliza. Placar e votos do site oficial da Casa.";
 
 /** Véspera ("amanhã") ou dia ("hoje"): a matéria está na pauta do Plenário. */
-export function avisoPauta(quando: "vespera" | "dia", item: ItemPautaAviso, monitorados: MonitoradoNaCasa[], site: string, linkCancelar: string): Email {
+export function avisoPauta(quando: "vespera" | "dia", item: ItemPautaAviso, monitorados: MonitoradoNaCasa[], site: string, linkCancelar: string, caminho?: CaminhoAviso | null): Email {
   const absoluto = (h: string) => (h.startsWith("http") ? h : `${site}${h}`);
   const materia = item.relacionada ?? item.materia;
   const titulo = tituloDe(item.relacionada ? item.ementaRelacionada ?? item.ementa : item.ementa, materia);
@@ -121,6 +170,7 @@ export function avisoPauta(quando: "vespera" | "dia", item: ItemPautaAviso, moni
     `${quandoTexto}, ${diaPorExtenso(item.data)}, ${materia} está na pauta do Plenário ${DA[item.casa]}.`,
     titulo, sessao, regraCurta(materia, item.casa), ...(pedido ? [pedido] : []),
     "A pauta pode mudar: a matéria pode sair da pauta ou ser adiada. Se houver votação nominal, você recebe o resultado.",
+    ...textoCaminho(caminho),
     ...(monitorados.length ? ["", `Votam nesta Casa, entre os que você monitora: ${monitorados.map((m) => m.nome).join(", ")}.`] : []),
     "", `Pauta oficial: ${item.urlOficial}`, "--", MOTIVO, `Parar este aviso: ${linkCancelar}`,
   ].join("\n");
@@ -134,6 +184,7 @@ ${pedido ? `<div style="margin-top:10px">${selo({ texto: "Na pauta como pedido",
 </td></tr></table>
 <div style="font-size:13px;line-height:18px;color:${CINZA};margin-top:12px">A pauta pode mudar: a matéria pode sair da pauta ou ser adiada. Se houver votação nominal, você recebe o resultado com o voto de quem você monitora.</div>
 <div style="text-align:center;margin-top:16px">${botao(item.urlOficial, quando === "dia" ? "Acompanhar a sessão" : "Ver a pauta oficial")}</div>`),
+    ...(caminho ? [cartaoCaminho(caminho)] : []),
     ...(monitorados.length ? [cartao(`${rotulo(`Quem você monitora vota nesta Casa · ${monitorados.length}`)}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${monitorados.map((m) => pessoa(m, absoluto)).join("")}</table>`)] : []),
   ];
@@ -167,7 +218,7 @@ function barras(r: ResultadoAviso): string {
 }
 
 /** Depois: o resultado, o placar em barras e o voto de cada monitorado que tinha cadeira. */
-export function avisoResultado(r: ResultadoAviso, site: string, linkCancelar: string): Email {
+export function avisoResultado(r: ResultadoAviso, site: string, linkCancelar: string, caminho?: CaminhoAviso | null): Email {
   const absoluto = (h: string) => (h.startsWith("http") ? h : `${site}${h}`);
   const materia = r.proposicao ?? "Votação";
   const titulo = tituloDe(r.ementa, materia);
@@ -182,6 +233,7 @@ export function avisoResultado(r: ResultadoAviso, site: string, linkCancelar: st
     `Sim ${r.contagem.sim} · Não ${r.contagem.nao}${r.contagem.abstencao ? ` · Abstenção ${r.contagem.abstencao}` : ""}${r.contagem.obstrucao ? ` · Obstrução ${r.contagem.obstrucao}` : ""} · Não votaram ${r.contagem.naoVotou}`,
     ...(exigencia ? [exigencia] : []),
     ...(vozes.length ? ["", "Quem você monitora:", ...vozes.map((v) => `- ${v}`)] : []),
+    ...textoCaminho(caminho),
     "", `Como votou cada partido: ${absoluto(r.href)}`, "--", MOTIVO_RESULTADO, `Parar este aviso: ${linkCancelar}`,
   ].join("\n");
 
@@ -196,6 +248,7 @@ ${r.outrasNoDia ? `<div style="font-size:13px;line-height:18px;color:${CINZA};ma
 <div style="text-align:center;margin-top:10px">${linkSecundario(r.urlOficial, `Votação no site ${DA[r.casa]}`)}</div>`),
     ...(r.monitorados.length ? [cartao(`${rotulo(`Como votou quem você monitora · ${r.monitorados.length}`)}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${r.monitorados.map((m) => pessoa(m, absoluto, selo({ texto: maiuscula(ROTULO_VOTO[m.voto]), tom: TOM_VOTO[m.voto] }))).join("")}</table>`)] : []),
+    ...(caminho ? [cartaoCaminho(caminho)] : []),
   ];
   return {
     assunto, texto,

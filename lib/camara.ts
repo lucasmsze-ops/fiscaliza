@@ -372,3 +372,22 @@ export async function getIdProposicao(tipo: string, numero: number, ano: number)
   const { dados } = await fetchJson<Envelope<{ id: number }[]>>(`${CAMARA_API}/proposicoes?siglaTipo=${encodeURIComponent(tipo)}&numero=${numero}&ano=${ano}`, { label: "camara:/proposicoes?siglaTipo" });
   return dados[0]?.id ?? null;
 }
+
+/** Situação da matéria na Câmara, para o caminho dos avisos (E23zc). `origem` pelo autor: "Senado Federal - …" é do Senado. */
+export interface SituacaoCamara {
+  id: number; origem: "camara" | "senado"; situacao: string | null; data: string | null; regime: string | null; conclusiva: boolean;
+}
+export async function getSituacaoProposicao(tipo: string, numero: number, ano: number): Promise<SituacaoCamara | null> {
+  const id = await getIdProposicao(tipo, numero, ano);
+  if (!id) return null;
+  const [{ dados: p }, { dados: autores }] = await Promise.all([
+    fetchJson<Envelope<{ statusProposicao: { dataHora: string | null; descricaoSituacao: string | null; regime: string | null; apreciacao: string | null } }>>(`${CAMARA_API}/proposicoes/${id}`, { label: "camara:/proposicoes/{id}" }),
+    fetchJson<Envelope<{ nome: string; codTipo: number }[]>>(`${CAMARA_API}/proposicoes/${id}/autores`, { label: "camara:/proposicoes/{id}/autores" }),
+  ]);
+  const s = p.statusProposicao;
+  return {
+    id, origem: autores.some((a) => a.codTipo === 40000 && /^Senado Federal/i.test(a.nome)) ? "senado" : "camara",
+    situacao: s.descricaoSituacao?.trim() || null, data: s.dataHora?.slice(0, 10) ?? null, regime: s.regime?.trim() || null,
+    conclusiva: /conclusiva/i.test(s.apreciacao ?? ""),
+  };
+}

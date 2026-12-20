@@ -516,3 +516,19 @@ export async function situacoesDispositivosVeto(codigoMateria: string): Promise<
     `/plenario/resultado/veto/materia/${codigoMateria}`, "/plenario/resultado/veto/materia");
   return arr(r.ResultadoVetoMateriaCN?.Veto?.Dispositivos?.Dispositivo).map((d) => (d.Situacao ?? "").trim());
 }
+
+/**
+ * A matéria no Senado pelo número ("PL 2338/2023"; desde 2019 o número é o mesmo nas duas Casas), para o caminho dos avisos
+ * (E23zc): se o Senado é a Casa iniciadora ou a revisora, a situação e a norma gerada ("Lei nº 15.578 de 09/12/2026").
+ */
+export interface SituacaoSenado { objetivo: "Iniciadora" | "Revisora" | null; situacao: string | null; data: string | null; norma: string | null }
+export async function getSituacaoProcesso(sigla: string, numero: number, ano: number): Promise<SituacaoSenado | null> {
+  const raw = await fetchJson<{ objetivo?: string; situacaoAtual?: string; dataSituacaoAtual?: string; normaGerada?: string }[]>(
+    `${SENADO_API}/processo?sigla=${encodeURIComponent(sigla)}&numero=${numero}&ano=${ano}`, { label: "senado:/processo?sigla", retries: RETRIES_PROCESSO });
+  const p = raw[0];
+  if (!p) return null;
+  return {
+    objetivo: p.objetivo === "Iniciadora" || p.objetivo === "Revisora" ? p.objetivo : null,
+    situacao: vazio(p.situacaoAtual), data: vazio(p.dataSituacaoAtual), norma: vazio(p.normaGerada),
+  };
+}

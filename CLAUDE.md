@@ -27,7 +27,9 @@ e depois (o resultado, com o placar em barras de HTML e o voto de cada político
 votou). A pauta muda: o aviso diz "está na pauta", nunca "vai ser votado". O botão é `components/AvisarMateria.tsx` ("Avisar", nos cartões da
 pauta e na página da votação; sem conta, explica e leva a `/entrar`); a tabela é `avisos` (migração 0019, teto de 50 por
 conta, `parar_aviso(token)` no link de todo e-mail); o envio é `scripts/avisos/enviar.ts` (`npm run avisos`), no fim do
-cron diário. A matéria é casa + número ("camara|PEC 287/2016"): a mesma matéria na outra Casa é outra marcação. Limite do Gmail (~500 e-mails/dia): com mais gente, domínio
+cron diário. A matéria é casa + número ("camara|PEC 287/2016"): a mesma matéria na outra Casa é outra marcação. Todo aviso
+leva o **caminho até virar lei** (`lib/caminho.ts`, regras fixas da Constituição por tipo; `scripts/avisos/caminho.ts`
+consulta as duas Casas no cron): sem Casa de origem conhecida, o e-mail sai sem caminho. Limite do Gmail (~500 e-mails/dia): com mais gente, domínio
 próprio e Resend.
 
 ## Stack
@@ -149,6 +151,11 @@ fica com a UF errada para "quem representa o estado". Listas por estado usam `ma
 - Nominal tem placar na `descricao` (`Sim: N; Não: M`): precisão 100%, recall 99% (medido). O cron confirma por `/votos` mesmo assim.
 - `orientacaoVoto` ∈ {`Sim`, `Não`, `Obstrução`, `Liberado`, `""`}. Vazio e `Liberado` ficam fora do denominador do governismo. `aprovacao` vem `null` em ~17% das nominais.
 - **Pauta do Plenário:** `/eventos?idOrgao=180&dataInicio&dataFim` lista sessões (inclusive solenes e não deliberativas: filtrar `descricaoTipo` começando por "Sessão Deliberativa"); a deliberativa aparece só poucos dias antes. `/eventos/{id}/pauta` traz os itens com `proposicao_` e, em pedidos (urgência, recurso), `proposicaoRelacionada_`. Temas: `/proposicoes/{id}/temas`.
+- **Situação e origem da matéria (caminho dos avisos, E23zc):** `/proposicoes/{id}` traz `statusProposicao` (`descricaoSituacao`,
+  `regime`, `apreciacao`: "Sujeita à Apreciação do Plenário" ou "Conclusiva pelas Comissões"); em `/proposicoes/{id}/autores`,
+  `codTipo = 40000` com nome "Senado Federal - Fulano" marca matéria que começou no Senado. A Câmara vota a apensada sob o número
+  da principal: em 11/12/2026 a votação da "PEC 287/2016" aprovou "a Proposta de Emenda à Constituição nº 26, de 2026" (do
+  Senado, virou a EC 143); a matéria do texto votado sai da `descricao` (`lib/caminho.ts#materiaVotada`).
 - **Autor do Executivo:** em `proposicoesAutores`, `codTipoAutor = 30000` ("Órgão do Poder Executivo") com `nomeAutor` "Poder Executivo" (MPV, PL, PLP, PEC; também MSC, mensagens, e TVR, concessões de rádio e TV, que ficam de fora) ou "Presidência da República" (PLN, orçamento). Desde 2023: 247 MPV (158 perderam a eficácia), 90 PL, 12 PLP, 4 PEC, 147 PLN.
 - `/proposicoes?idDeputadoAutor` retorna **coautorias**. Filtrar por `/proposicoes/{id}/autores` com `proponente = true`. Em PEC, as ~170 assinaturas de apoio vêm com `proponente = 0` (conferido: os 2 casos a mais da API para uma deputada em 2025 eram apoio).
 - **Arquivos anuais** `dadosabertos.camara.leg.br/arquivos/{nome}/csv/{nome}-{ano}.csv` (`proposicoes`, `proposicoesAutores`, `proposicoesTemas` (colunas `uriProposicao`, `codTema`, `tema`; o id é o fim da URI); CSV `;`, UTF-8 com BOM, CRLF): o servidor **corta a transferência a cada ~17 s** (43 de 90 MB) e aceita `Range` (206): `lib/http.ts#baixarArquivo` retoma até o tamanho bater. Regenerados todo dia (~04h). O arquivo do ano traz também proposições sem número (`ano` 0: pareceres, relatórios). Em `proposicoesAutores`, `ordemAssinatura = 1` marca exatamente um primeiro autor por proposição; "virou lei" = `ultimoStatus_descricaoSituacao` "Transformado em Norma Jurídica".
@@ -169,6 +176,10 @@ fica com a UF errada para "quem representa o estado". Listas por estado usam `ma
 - **Pauta do Plenário:** `/plenario/agenda/mes/{AAAAMMDD}` (do dia ao fim do mês) traz sessões do Senado ("SF") e do Congresso ("CN"), com `Materias.Materia` (código, sigla, número, ano, ementa, `Apreciacao`, que pode vir "-"). Temas: `classificacoes` de `/processo/{id}`; o id sai de `/processo?codigoMateria=`. O `/processo/{id}` não traz explicação da ementa em linguagem simples (conferido em 5 matérias, 2026-11-13).
 - Foto: `UrlFotoParlamentar` vem em `http://` e redireciona até `https://legis.senado.leg.br/senadores/fotos-oficiais/{codigo}` (JPEG). O adapter troca o esquema para https.
 - 2026 renovou 2/3 do Senado: a maioria dos senadores eleitos não tem dado até 01/02/2027.
+- **Matéria pelo número:** `GET /processo?sigla=PL&numero=2338&ano=2023` (desde 2019 o número é o mesmo nas duas Casas) traz,
+  já na lista, `objetivo` ("Iniciadora" ou "Revisora"), `situacaoAtual` ("REMETIDA À CÂMARA DOS DEPUTADOS", "TRANSFORMADA EM
+  NORMA JURÍDICA"), `dataSituacaoAtual` e `normaGerada` ("Lei nº 15.578 de 09/12/2026"). Matéria anterior a 2019 pode ter outro
+  número no Senado (lista vazia).
 - **Autoria:** `GET /processo?codigoParlamentarAutor={codigo}&dataInicioApresentacao&dataFimApresentacao` (janela ≤ 1 ano, sem paginação; `/senador/{codigo}/autorias` está DEPRECATED). `identificacao` é "PL 1234/2025", às vezes com sufixo de comissão ("REQ 4/2023 - CDH"). Ordem dos autores só em `/processo/{id}` (`autoriaIniciativa[].ordem`, `codigoParlamentar` ausente quando o autor é comissão). A listagem por autor inclui quem não está na autoria de iniciativa (membros da Comissão Diretora num PL dela; assinatura retirada): vale a autoria de iniciativa. Virou norma = situação "TRANSFORMADA EM NORMA JURÍDICA" (com ou sem veto parcial). Com 3 chamadas em voo, `/processo` responde **429** (225 em 3.466): 2 em voo e 5 tentativas. Página da matéria: `www25.senado.leg.br/web/atividade/materias/-/materia/{codigoMateria}`.
 - **CEAPS (cota dos senadores):** `GET https://adm.senado.gov.br/adm-dadosabertos/api/v1/senadores/despesas_ceaps/{ano}` (outro serviço, JSON puro, um ano inteiro numa chamada, ~10 MB). Traz `codSenador` (= `codigo`), mês de competência, `tipoDespesa`, `valorReembolsado` (estornos negativos: 114 em 2025) e `cpfCnpj`/`fornecedor`, que nunca saem do adapter. **Não traz UF**: vem de `politicos` ou, para quem não está em exercício, dos mandatos (`/senador/{codigo}/mandatos`, mandato da legislatura atual); `/senador/{codigo}` não traz `UfParlamentar` de quem não está em exercício (12 de 12 casos). `tipoDespesa` vem `null` em ~0,3% (todos "Recibo") → "Tipo não informado pela fonte". Inclui titulares licenciados e quem saiu (89 códigos em 2026). Página oficial por senador e ano: `https://www6g.senado.leg.br/transparencia/sen/{codigo}/?ano={ano}`.
 

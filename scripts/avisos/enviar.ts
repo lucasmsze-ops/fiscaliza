@@ -5,6 +5,7 @@
  * - dia: está na pauta de hoje;
  * - resultado: houve votação nominal dela nesta Casa desde que foi marcada (a do texto principal, se houver; senão a
  *   última do dia), com o placar e o voto de quem a pessoa monitora (resumos_votacao).
+ * Todos levam o caminho da matéria até virar lei (scripts/avisos/caminho.ts: Câmara e Senado consultados aqui, no cron).
  * Cada envio é anotado em `enviados` ("vespera:2026-12-11"), para nunca repetir.
  * Opções: --sem-enviar (grava as prévias numa pasta temporária), --hoje=AAAA-MM-DD, --so=email e, só com --so, --desde=AAAA-MM-DD
  * (finge a matéria marcada nesse dia, para testar o resultado com uma votação já feita; não anota em `enviados`).
@@ -14,6 +15,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { avisoPauta, avisoResultado, type ItemPautaAviso, type MonitoradoNaCasa, type ResultadoAviso } from "../../lib/avisos-email";
 import { emailsDasContas, semEmails } from "../../lib/contas-admin";
+import { caminhoDaMateria } from "./caminho";
 import { hojeBrasil, somaDias } from "../../lib/datas";
 import { nomeLegivel } from "../../lib/resumo-semanal";
 import { Smtp } from "../../lib/smtp";
@@ -128,7 +130,8 @@ async function main() {
         const x = itemDaPauta(pauta, a.casa, a.materia, data);
         if (!x || a.enviados.includes(enviado)) continue;
         const item: ItemPautaAviso = { casa: x.casa, data: x.data, hora: x.hora, sessao: x.sessao, materia: x.materia, ementa: x.ementa, relacionada: x.relacionada, ementaRelacionada: x.ementa_relacionada, urlOficial: x.url_oficial };
-        fila.push({ enviado, tipo: quando, e: avisoPauta(quando, item, naCasa(a.usuario, a.casa), SITE, linkParar) });
+        const rota = await caminhoDaMateria(a.materia, a.casa, { casa: a.casa, tipo: "pauta", data });
+        fila.push({ enviado, tipo: quando, e: avisoPauta(quando, item, naCasa(a.usuario, a.casa), SITE, linkParar, rota) });
       }
 
       const porDia = new Map<string, LinhaVotacao[]>();
@@ -143,12 +146,16 @@ async function main() {
         const monitorados = pg.partidos.flatMap((p) => p.membros.filter((m) => m.i && meus.has(m.i)).map((m) => ({
           nome: pessoas.get(m.i!)?.nome ?? nomeLegivel(m.n), partidoUf: `${p.partido}-${m.u}`, foto: pessoas.get(m.i!)?.foto ?? null, href: `/p/${m.i}`, voto: m.v,
         })));
+        const turno = /([12])º turno/.exec(rotuloVotado(v) || "")?.[1];
+        const rota = await caminhoDaMateria(a.materia, a.casa, {
+          casa: v.casa, tipo: "votacao", data: v.data, resultado: v.resultado, principal: objetoVotado(v) === "principal", turno: turno ? (Number(turno) as 1 | 2) : null,
+        }, v.descricao);
         fila.push({
           enviado, tipo: "resultado",
           e: avisoResultado({
             casa: v.casa, data: v.data, proposicao: v.proposicao, ementa: v.ementa, resultado: v.resultado, votado: rotuloVotado(v) || null,
             contagem: pg.contagem, necessarios: votosNecessarios(v), href: hrefVotacao(v.id), urlOficial: v.url_oficial, monitorados, outrasNoDia: vs.length - 1,
-          }, SITE, linkParar),
+          }, SITE, linkParar, rota),
         });
       }
 

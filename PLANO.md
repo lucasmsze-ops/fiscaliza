@@ -831,6 +831,8 @@ O usuário tirou "aviso real por votação" do fora de escopo: o site começa co
 - [x] Botão "Receber avisos" de verdade (com a conta; sem conta, leva a `/entrar`), na votação da pauta e no projeto.
 - [x] Envio pelo cron diário (depois da coleta): véspera e dia pela tabela `pauta`; resultado quando a votação nominal chega.
       Descadastro em todo e-mail. Privacidade em `/como-funciona`.
+- [x] Caminho até virar lei em todo aviso (pedido de 2026-12-20): etapas feitas e por fazer pela regra da Constituição de cada
+      tipo, Casa de origem e situação pelas APIs da Câmara e do Senado no cron (`lib/caminho.ts`, `scripts/avisos/caminho.ts`).
 - Pronto quando: o usuário marca um item real da pauta e recebe os três e-mails dele.
 
 ### E23j · Temas das propostas e votações

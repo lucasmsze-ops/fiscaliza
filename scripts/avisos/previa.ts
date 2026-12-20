@@ -1,13 +1,15 @@
 /**
  * Prévia dos três avisos (E23zc) com dado real do banco, sem enviar: `npx tsx --env-file=.env.local scripts/avisos/previa.ts`
  * Opções: --votacao=camara:2119881-454 (o resultado), --pauta-vespera=<id da pauta>, --pauta-dia=<id da pauta>,
- * --monitorando=id,id (políticos do site). Grava os HTML numa pasta temporária e imprime o caminho.
+ * --monitorando=id,id (políticos do site), --materia="PL 2338/2023" (só para a véspera e o dia: um item da pauta pela matéria). Grava os HTML numa pasta temporária e imprime o caminho.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { avisoPauta, avisoResultado, type ItemPautaAviso, type MonitoradoNaCasa } from "../../lib/avisos-email";
 import { nomeLegivel } from "../../lib/resumo-semanal";
+import { objetoVotado } from "../../lib/votacao";
+import { caminhoDaMateria } from "./caminho";
 import { cliente, selecionar } from "../../lib/supabase";
 import { hrefVotacao, rotuloVotado, votosNecessarios } from "../../lib/votacao";
 import type { TipoVoto } from "../../lib/types";
@@ -34,13 +36,16 @@ async function main() {
     return m ? [{ nome: nomeLegivel(p.nome_urna), partidoUf: `${p.partido}-${m.uf}`, foto: p.foto_url, href: `/p/${p.id}` }] : [];
   });
 
+  const materiaPauta = opcao("materia", "");
   for (const [quando, padrao] of [["vespera", "camara:85725:29:2119881"], ["dia", "camara:85725:29:2119881"]] as const) {
+    const filtro = materiaPauta ? `materia=eq.${encodeURIComponent(materiaPauta)}&order=coletado_em.desc,id&limit=1` : `id=eq.${encodeURIComponent(opcao(`pauta-${quando}`, padrao))}&order=id`;
     const [x] = await selecionar<{ casa: "camara" | "senado"; data: string; hora: string | null; sessao: string | null; materia: string; ementa: string | null; relacionada: string | null; ementa_relacionada: string | null; url_oficial: string }>(
-      c, "pauta", `select=casa,data,hora,sessao,materia,ementa,relacionada,ementa_relacionada,url_oficial&id=eq.${encodeURIComponent(opcao(`pauta-${quando}`, padrao))}&order=id`);
+      c, "pauta", `select=casa,data,hora,sessao,materia,ementa,relacionada,ementa_relacionada,url_oficial&${filtro}`);
     if (!x) throw new Error(`pauta ${quando}: não achei`);
     // A véspera sai no dia anterior ao da pauta, com o mesmo item; o dia, na manhã da sessão.
     const item: ItemPautaAviso = { casa: x.casa, data: x.data, hora: x.hora, sessao: x.sessao, materia: x.materia, ementa: x.ementa, relacionada: x.relacionada, ementaRelacionada: x.ementa_relacionada, urlOficial: x.url_oficial };
-    const e = avisoPauta(quando, item, naCasa(x.casa), SITE, CANCELAR);
+    const rota = await caminhoDaMateria(x.relacionada ?? x.materia, x.casa, { casa: x.casa, tipo: "pauta", data: x.data });
+    const e = avisoPauta(quando, item, naCasa(x.casa), SITE, CANCELAR, rota);
     writeFileSync(join(pasta, `${quando}.html`), e.html);
     console.log(`${quando}: ${e.assunto}`);
   }
@@ -57,11 +62,15 @@ async function main() {
   const monitorados = pg.pagina.partidos.flatMap((p) => p.membros.filter((m) => m.i && [...ids, extra].includes(m.i)).map((m) => ({
     nome: nomeLegivel(m.n), partidoUf: `${p.partido}-${m.u}`, foto: fotos.find((f) => f.id === m.i)?.foto_url ?? null, href: `/p/${m.i}`, voto: m.v,
   })));
+  const turno = /([12])º turno/.exec(rotuloVotado(v) || "")?.[1];
+  const rota = await caminhoDaMateria(v.proposicao ?? "", v.casa, {
+    casa: v.casa, tipo: "votacao", data: v.data, resultado: v.resultado, principal: objetoVotado(v) === "principal", turno: turno ? (Number(turno) as 1 | 2) : null,
+  }, v.descricao);
   const e = avisoResultado({
     casa: v.casa, data: v.data, proposicao: v.proposicao, ementa: v.ementa, resultado: v.resultado, votado: rotuloVotado(v) || null,
     contagem: pg.pagina.contagem, necessarios: votosNecessarios(v), href: hrefVotacao(v.id), urlOficial: v.url_oficial,
     monitorados, outrasNoDia: mesmoDia.length - 1,
-  }, SITE, CANCELAR);
+  }, SITE, CANCELAR, rota);
   writeFileSync(join(pasta, "resultado.html"), e.html);
   console.log(`resultado: ${e.assunto}`);
   console.log(`Prévias em ${pasta}`);
