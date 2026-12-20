@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAXIMO_POR_TIPO, montarEmail, semanaAnterior, type BlocoPessoa } from "../lib/resumo-semanal";
+import { MAXIMO_POR_TIPO, montarEmail, nomeLegivel, periodoPorExtenso, semanaAnterior, type BlocoPessoa } from "../lib/resumo-semanal";
 import { cabecalhoUtf8, montarMensagem } from "../lib/smtp";
 
 const bloco = (over: Partial<BlocoPessoa> = {}): BlocoPessoa => ({ nome: "Guilherme Derrite", partidoUf: "PP-SP", href: "/p/guilherme-derrite-sp", votos: [], propostas: [], noticias: [], atos: [], ...over });
@@ -49,6 +49,19 @@ describe("resumo semanal", () => {
   it("ementa que a manchete não encurta é cortada em 150 caracteres", () => {
     const longa = montarEmail({ ini: "2026-11-30", fim: "2026-12-06" }, [bloco({ votos: [{ ...voto, ementa: `Institui ${"a contribuição ".repeat(20)}` }] })], "https://x", "https://x/c")!;
     expect(longa.texto).toMatch(/Institui [^\n]{130,145}…/);
+  });
+
+  it("nome em caixa normal, período por extenso e os atos do presidente limitados a 5", () => {
+    expect(nomeLegivel("GUILHERME DERRITE")).toBe("Guilherme Derrite");
+    expect(nomeLegivel("ANDRÉ DO PRADO")).toBe("André do Prado");
+    expect(nomeLegivel("Rosangela Moro")).toBe("Rosangela Moro");
+    expect(periodoPorExtenso({ ini: "2026-12-07", fim: "2026-12-13" })).toBe("07 a 13 de dezembro");
+    expect(periodoPorExtenso({ ini: "2026-11-30", fim: "2026-12-06" })).toBe("30 de novembro a 06 de dezembro");
+    const atos = Array.from({ length: 8 }, (_, i) => ({ data: `2026-12-0${i + 1}`, materia: `Decreto 1320${i}`, ementa: "Altera o Decreto 1/2020.", href: `https://x/${i}` }));
+    const e = montarEmail({ ini: "2026-11-30", fim: "2026-12-06" }, [bloco({ nome: "LULA", href: "/executivos/presidente", atos })], "https://x", "https://x/c")!;
+    expect(e.html).toContain(">Lula</a>");
+    expect(e.html).toContain("e mais 3 atos na página de Lula");
+    expect(e.html.match(/Decreto 1320/g)).toHaveLength(5);
   });
 
   it("escapa o HTML vindo das fontes", () => {

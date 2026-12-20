@@ -33,6 +33,11 @@ num requerimento). Ela segue só como termo de busca ("ajuste fiscal" acha a PEC
 GitHub por um script no Terminal (a primeira tentativa colou a senha 5 vezes: o script agora aceita isso). A conta do usuário no
 site tinha sido recriada no dia, o que apagou a inscrição antiga (cascade, como previsto). Ele se inscreveu em produção, recebeu
 o resumo de 07 a 13/12 na caixa de entrada e cancelou pelo e-mail; workflow com prévia verde.
+**Layout novo (pedido do usuário, opção A de três):** cartões claros em tabela com estilo inline (Gmail, Outlook e Apple Mail);
+topo escuro com o período por extenso e a contagem; por político, foto oficial, nome em caixa normal, cadeira de hoje (como o
+crachá: "Deputado federal · senador eleito"), selo colorido do voto e botão para a página; atos do presidente limitados a 5.
+Fundo claro de propósito (e-mail escuro sai invertido em alguns leitores). `npm run resumo -- --monitorando=id,id` grava só a
+prévia, sem inscritos. Conferido em 600 px e 375 px.
 **Próximo passo:** o usuário marca de novo a caixa em `/entrar` para seguir recebendo; segunda, 09:00, primeiro envio automático
 (14 a 20/12): conferir o run. Depois, E23j.
 

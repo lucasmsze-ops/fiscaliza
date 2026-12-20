@@ -8,18 +8,20 @@
  * Auth e nunca aparece no log.
  *
  * Opções: --sem-enviar (grava as prévias em HTML numa pasta temporária e não envia), --so=<e-mail> (só essa pessoa),
- * --forcar (envia mesmo para quem já recebeu a semana), --hoje=AAAA-MM-DD (outra semana, para testar).
+ * --forcar (envia mesmo para quem já recebeu a semana), --hoje=AAAA-MM-DD (outra semana, para testar),
+ * --monitorando=id,id (só grava a prévia em HTML do e-mail de quem monitorasse esses políticos; não lê inscritos nem envia).
  * Variáveis: SUPABASE_URL, SUPABASE_SECRET_KEY; para enviar, GMAIL_USUARIO e GMAIL_SENHA_APP; SITE_URL (opcional).
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { rotuloCargo } from "../../lib/card";
 import { hojeBrasil } from "../../lib/datas";
 import { montarEmail, semanaAnterior, type BlocoPessoa, type ItemVoto } from "../../lib/resumo-semanal";
 import { Smtp } from "../../lib/smtp";
 import { cliente, selecionar, type Cliente } from "../../lib/supabase";
 import { hrefVotacao, rotuloVotado } from "../../lib/votacao";
-import type { TipoVoto } from "../../lib/types";
+import type { Politico, TipoVoto } from "../../lib/types";
 
 const args = process.argv.slice(2);
 const opcao = (nome: string) => args.find((a) => a.startsWith(`--${nome}=`))?.split("=").slice(1).join("=");
@@ -68,14 +70,34 @@ async function blocosDaSemana(c: Cliente, ids: Set<string>): Promise<Map<string,
   const executivos = [...ids].filter((x) => x.startsWith("executivo-"));
 
   if (politicos.length) {
-    const ps = await selecionar<{ id: string; nome_urna: string; partido: string | null; uf: string | null }>(c, "politicos", `select=id,nome_urna,partido,uf&id=in.${lista(politicos)}&order=id`);
-    for (const p of ps) blocos.set(p.id, { nome: p.nome_urna, partidoUf: [p.partido, p.uf].filter(Boolean).join("-"), href: `/p/${p.id}`, votos: [], propostas: [], noticias: [], atos: [] });
+    const ps = await selecionar<{ id: string; nome_urna: string; partido: string | null; uf: string | null; cargo: Politico["cargo"]; genero: Politico["genero"]; foto_url: string | null; status: Politico["status"] }>(
+      c, "politicos", `select=id,nome_urna,partido,uf,cargo,genero,foto_url,status&id=in.${lista(politicos)}&order=id`);
+    // Como no crachá (components/Cracha.tsx): a cadeira que a pessoa ocupa hoje; quem foi eleito para outra ganha "senador eleito".
+    const emCurso = await selecionar<{ politico_id: string; cargo: Politico["cargo"]; uf: string | null }>(
+      c, "mandatos", `select=politico_id,cargo,uf&politico_id=in.${lista(politicos)}&fim=is.null&order=politico_id,inicio`);
+    const cadeira = new Map(emCurso.map((m) => [m.politico_id, m]));
+    for (const p of ps) {
+      const m = cadeira.get(p.id);
+      const eleito = p.status === "eleito" || p.status === "reeleito";
+      const a = p.genero === "feminino" ? "a" : "o";
+      const doCargo = rotuloCargo({ cargo: p.cargo, genero: p.genero } as Politico);
+      const cargo = m
+        ? [rotuloCargo({ cargo: m.cargo, genero: p.genero } as Politico), eleito && m.cargo !== p.cargo ? `${doCargo.toLowerCase()} eleit${a}` : null].filter(Boolean).join(" · ")
+        : eleito ? `${doCargo} eleit${a}` : doCargo;
+      blocos.set(p.id, {
+        nome: p.nome_urna, partidoUf: [p.partido, m?.uf ?? p.uf].filter(Boolean).join("-"), href: `/p/${p.id}`,
+        cargo, foto: p.foto_url, votos: [], propostas: [], noticias: [], atos: [],
+      });
+    }
   }
   if (executivos.length) {
-    const es = await selecionar<{ cargo: string; uf: string | null; nome_urna: string; partido: string }>(c, "executivos", "select=cargo,uf,nome_urna,partido&ano=eq.2026&order=id");
+    const es = await selecionar<{ cargo: string; uf: string | null; nome_urna: string; partido: string; genero: string | null; foto_url: string | null }>(
+      c, "executivos", "select=cargo,uf,nome_urna,partido,genero,foto_url&ano=eq.2026&order=id");
     for (const e of es) {
       const id = `executivo-${e.cargo === "presidente" ? "presidente" : (e.uf ?? "").toLowerCase()}`;
-      if (ids.has(id)) blocos.set(id, { nome: e.nome_urna, partidoUf: e.uf ? `${e.partido}-${e.uf}` : e.partido, href: `/executivos/${id.slice(10)}`, votos: [], propostas: [], noticias: [], atos: [] });
+      const a = e.genero === "feminino" ? "a" : "o";
+      const cargo = e.cargo === "presidente" ? `Presidente eleit${a}` : `Governador${e.genero === "feminino" ? "a" : ""} eleit${a}`;
+      if (ids.has(id)) blocos.set(id, { nome: e.nome_urna, partidoUf: e.uf ? `${e.partido}-${e.uf}` : e.partido, href: `/executivos/${id.slice(10)}`, cargo, foto: e.foto_url, votos: [], propostas: [], noticias: [], atos: [] });
     }
   }
 
@@ -125,6 +147,16 @@ async function blocosDaSemana(c: Cliente, ids: Set<string>): Promise<Map<string,
 
 async function main() {
   const c = cliente("secreta");
+  const MONITORANDO = opcao("monitorando")?.split(",").map((x) => x.trim()).filter(Boolean);
+  if (MONITORANDO?.length) {
+    const blocos = await blocosDaSemana(c, new Set(MONITORANDO));
+    const e = montarEmail(SEMANA, MONITORANDO.map((id) => blocos.get(id)).filter((b): b is BlocoPessoa => !!b), SITE, `${SITE}/resumo/descadastrar`);
+    if (!e) { console.log(`Semana de ${SEMANA.ini} a ${SEMANA.fim}: nada para esses políticos.`); return; }
+    const arq = join(tmpdir(), `fiscaliza-resumo-previa-${SEMANA.fim}.html`);
+    writeFileSync(arq, e.html);
+    console.log(`Prévia (${e.assunto}): ${arq}`);
+    return;
+  }
   console.log(`Semana de ${SEMANA.ini} a ${SEMANA.fim}${SEM_ENVIAR ? " (prévia, sem enviar)" : ""}`);
   const inscricoes = await selecionar<Inscricao>(c, "inscricoes_resumo", "select=usuario,token,ultimo_envio&order=usuario");
   if (!inscricoes.length) { console.log("Nenhum inscrito."); return; }
