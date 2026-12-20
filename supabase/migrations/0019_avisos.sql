@@ -23,7 +23,8 @@ create policy "a pessoa vê os próprios avisos" on public.avisos
 create policy "a pessoa marca um aviso" on public.avisos
   for insert to authenticated with check (
     usuario = (select auth.uid())
-    -- Teto por conta: o Gmail do projeto manda ~500 e-mails por dia.
+    -- Teto por conta (~500 e-mails/dia no Gmail). ERRO: consulta à própria tabela; o Postgres recusa ("infinite
+    -- recursion detected in policy"). Consertado na 0020 (função avisos_da_conta).
     and (select count(*) from public.avisos a where a.usuario = (select auth.uid())) < 50
   );
 create policy "a pessoa desmarca um aviso" on public.avisos
