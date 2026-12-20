@@ -25,6 +25,10 @@ existe" e "falhou". Privacidade em `/como-funciona`. 179 testes.
 **Decidido:** o e-mail não usa o título da agência: `tituloDaAgencia` pega a notícia mais próxima da matéria e, em 11/12, deu
 "aprova em 1º turno" ao voto do 2º turno (e "regime de urgência para quatro propostas" ao texto principal do PL 6155/2026); no
 e-mail uma linha junta todas as votações da matéria no dia. O site tem o mesmo problema nos cartões de votação (a ver).
+**Depois, a pedido do usuário:** saiu o atalho "Todas as propostas" da tela Votações (`/propostas` continua no ar, com link em
+`/como-funciona`). O título de toda votação (cartões, Início, página da votação, busca de Votações) passou a ser o do projeto:
+a manchete da agência falava do resultado ("Câmara aprova...") e às vezes de outra etapa ("Câmara pode votar na segunda-feira..."
+num requerimento). Ela segue só como termo de busca ("ajuste fiscal" acha a PEC 287/2016). A coluna `noticias.materias` continua.
 **Próximo passo:** o usuário cria a senha de app do Gmail que envia; `GMAIL_USUARIO`/`GMAIL_SENHA_APP` no `.env.local` e nos
 segredos do GitHub; envio só para ele com `--so=`; testar o "cancelar" do Gmail e o link do rodapé; push.
 

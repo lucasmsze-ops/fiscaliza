@@ -73,7 +73,7 @@ Hoje (protótipo, SP):
 /monitorando        convite ao cadastro ("Em breve") e abas "Quem votei" (santinho de 2026 em ingresso, do cargo mais alto ao mais baixo, com o número de urna; E23p/E23s) e "Monitorando" (quem a pessoa monitora neste navegador e a linha do tempo de votos, projetos, leis e notícias, com o que é novo desde a última visita; E23e/E23s)
 /comparar           de 2 a 5 políticos lado a lado, sem nota nem ranking (E23f; `?ids=a,b`)
 /me-representa      redireciona para o Mapa (a página saiu em 2026-11-13; `?uf=` e `?cidade=` seguem)
-/propostas          propostas que podem virar lei desde 2023 com autor no site (E23g): busca na ementa (sem acento) ou pelo número, filtros Casa, tipo, situação e ano no endereço, 20 por página; consulta o banco a cada filtro (N2, link em Votações)
+/propostas          propostas que podem virar lei desde 2023 com autor no site (E23g): busca na ementa (sem acento) ou pelo número, filtros Casa, tipo, situação e ano no endereço, 20 por página; consulta o banco a cada filtro (N2; o atalho em Votações saiu em 2026-12-20: hoje só o link em `/como-funciona`)
 /votacoes/[id]      uma votação do Plenário (E23k): placar, regra, ementa, caminho, como votou cada partido (id = casa-idExterno)
 /como-funciona      metodologia, fontes, licença, código; no topo, "Entenda" leva a Cargos e Dicionário
 /cargos             o que faz cada cargo eleito, pela Constituição (E23h; `lib/cargos.ts`): quantos, mandato, eleição, idade, reeleição e atribuições, cada regra com o link para o artigo no Planalto (`#art84`); âncora por cargo (`/cargos#senador`)
@@ -240,7 +240,7 @@ executivos        id (= ano:sq), ano, cargo (presidente|governador), uf, nome, n
                   bens_total, bens_n, historico jsonb   (eleitos em 2026, do TSE; data de nascimento não é gravada)
 noticias          id (= link), fonte (camara|senado), titulo, url, data, politicos text[], materias text[]   (Agência
                   Câmara e Agência Senado pelo RSS, as que citam alguém do site como "Nome (PARTIDO-UF)" ou uma matéria
-                  ("PLP 299/2026", E23u: título da votação); sem o texto; E23r)
+                  ("PLP 299/2026", E23u: termo de busca da votação); sem o texto; E23r)
 candidatos_executivo id (= ano:sq), ano, cargo, uf, nome, nome_urna, genero, partido, numero_urna, tse_sq_candidato,
                   foto_url, situacao (eleito|nao_eleito|null = #NULO)   (todos os candidatos de 2026, para o santinho; E23q)
 pauta             id, casa, data, hora, sessao, ordem, materia, tipo, ementa, relacionada, ementa_relacionada,
@@ -268,7 +268,7 @@ Desenho em `docs/CRON.md`. Desde a E22 só o Actions publica; localmente, apenas
 - Um adapter por fonte em `lib/{tse,camara,senado}.ts`, retornando tipos internos (`Politico`, `Votacao`, `Voto`). Nenhum componente conhece o shape das APIs.
 - Componentes em `components/`. `PoliticoCard` é o único card; reutilizado em busca, colinha e OG. Na página do político, o topo é o crachá (`components/Cracha.tsx`, layout do protótipo, E23), que exibe os mesmos `CardDados`. Os dois só exibem `CardDados` de `lib/card.ts#montarCard`. Fotos com `<img>` direto da URL oficial (nunca `next/image`, que passaria pela Vercel). Explicação de termos com `components/Termo.tsx` (popover nativo do HTML, sem biblioteca); `lib/glossario.ts` é a única lista de termos (popover, `/dicionario` e a página da votação): termo novo entra lá, nunca em outra lista.
 - Textos de interface em português do Brasil, sem jargão legislativo sem tooltip (PEC, PL, MP, obstrução, quociente).
-- Ementa como título passa por `lib/titulo.ts#manchete` (regras fixas sobre o texto oficial, sem LLM; E23u); a ementa inteira fica no detalhe e no link oficial. Votação com notícia da agência da Casa usa o título dela, com o crédito.
+- Ementa como título passa por `lib/titulo.ts#manchete` (regras fixas sobre o texto oficial, sem LLM; E23u); a ementa inteira fica no detalhe e no link oficial. O título de uma votação é sempre o do projeto (a `manchete` da ementa), nunca a manchete de notícia (decisão de 2026-12-20: a notícia fala do resultado e às vezes de outra etapa da matéria); o título da agência só entra como termo de busca.
 - Texto oficial (ementa, descrição) passa por `lib/texto.ts#textoOficial` antes de gravar ou mostrar. Mudança numa regra de título: rodar a comparação antiga × nova em todas as ementas do banco antes de publicar (2026-11-21: uma regra nova comia o "nos" de "nos 3 meses") e pôr o caso real em `tests/titulo.test.ts`.
 - "Hoje" é sempre `lib/datas.ts#hojeBrasil()` (dia de Brasília), nunca `new Date().toISOString().slice(0, 10)` (UTC).
 - Links externos com `rel="noreferrer noopener"`. Header `Referrer-Policy: same-origin`.

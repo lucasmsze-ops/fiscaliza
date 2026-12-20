@@ -11,7 +11,7 @@ export const revalidate = 86400;
 export async function GET() {
   const hoje = hojeBrasil();
   const [votacoes, pauta, noticias] = await Promise.all([repo.votacoesEntre("2023-01-01", hoje), repo.listarPauta(hoje), repo.noticiasComMaterias("2023-01-01")]);
-  // Pauta primeiro (o que vem pela frente), depois as votações da mais recente para a mais antiga; com o título da
-  // notícia da agência quando há (E23u: a busca acha "ajuste fiscal").
+  // Pauta primeiro (o que vem pela frente), depois as votações da mais recente para a mais antiga. O título da notícia da
+  // agência só entra como termo de busca (a busca acha "ajuste fiscal"); o título mostrado é o do projeto.
   return Response.json([...pauta.map(itemBuscaPauta), ...votacoes.map((v) => itemBuscaVotacao(v, tituloDaAgencia(v, noticias)?.titulo))]);
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import type { VotacaoResumo, VotacoesDados } from "@/lib/congresso";
 import type { ItemPauta } from "@/lib/types";
@@ -112,14 +111,6 @@ export function PainelVotacoes({ pauta, porDia, mesInicial, votacoesMes, ultimaS
       </header>
 
       <BuscaTopo tipo="votacoes" />
-      {/* A lista geral de propostas (E23g): o que foi apresentado, votado ou não. */}
-      <Link href="/propostas" className="vidro flex min-h-12 items-center gap-3 rounded-[18px] px-4 py-2.5 text-texto no-underline hover:bg-preench-forte">
-        <span className="grid flex-1 gap-0.5">
-          <span className="text-[15px] font-semibold">Todas as propostas</span>
-          <span className="text-[13px] text-suave">Projetos apresentados desde 2023, votados ou não, com busca e filtros</span>
-        </span>
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="rgba(235,235,245,0.55)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
-      </Link>
 
       {calendario && (
         <section id="calendario" aria-label="Calendário" className={`${card} grid max-w-[460px] gap-2`}>
