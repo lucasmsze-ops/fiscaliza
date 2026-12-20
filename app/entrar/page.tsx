@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { BarraVoltar } from "@/components/BarraVoltar";
 import { FormularioExcluir, FormularioSair } from "@/components/FormulariosConta";
+import { InscricaoResumo } from "@/components/InscricaoResumo";
 import { COOKIE, LOGIN_EM_TESTE, voltaSegura } from "@/lib/conta";
 import { hrefSecao } from "@/lib/glossario";
 import { BOTAO_PRINCIPAL, TITULO_PAGINA } from "@/lib/estilo";
@@ -41,11 +42,12 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<R
             Quem você monitora e o seu “Quem votei” ficam salvos na conta e aparecem em qualquer aparelho em que você entrar. Ao sair,
             saem deste aparelho e continuam na conta.
           </p>
+          <InscricaoResumo />
           <FormularioSair />
           <details className="group border-t border-borda pt-3">
             <summary className="cursor-pointer list-none text-[15px] font-semibold text-[#FF7A70] [&::-webkit-details-marker]:hidden">Excluir minha conta</summary>
             <div className="grid gap-3 pt-3">
-              <p className="text-[13px] leading-[18px] text-suave">Apaga a conta e tudo o que ela guarda (e-mail, nome e foto do Google, quem você monitora e o seu “Quem votei”). O que estiver neste aparelho continua aqui. Não dá para desfazer; você pode criar outra depois.</p>
+              <p className="text-[13px] leading-[18px] text-suave">Apaga a conta e tudo o que ela guarda (e-mail, nome e foto do Google, quem você monitora, o seu “Quem votei” e a inscrição no resumo). O que estiver neste aparelho continua aqui. Não dá para desfazer; você pode criar outra depois.</p>
               <FormularioExcluir />
             </div>
           </details>

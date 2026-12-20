@@ -3,7 +3,7 @@
 Cada etapa cabe numa sessão de trabalho (um dia). A ordem importa: cada uma usa o que a
 anterior produziu. Marcar `[x]` quando concluída e registrar a sessão no `DIARIO.md`.
 
-**Etapa atual: newsletter** (resumo semanal por e-mail; detalhar ao começar). Login, parte 2 (E23za, escolhas na conta) fechada em 2026-12-05. E23z (entrar com o Google) no ar em 2026-12-05, aberta a qualquer conta Google. E23j (filtro por tema na aba Propostas do crachá) fica para depois. E23h fechada em 2026-11-22 (`/cargos` e `/dicionario`). E23x e E23y (página do executivo) fechadas em 2026-11-21, antes da E23h, a pedido do usuário. E23g fechada em 2026-11-21 (`/propostas`). E23n fechada em 2026-11-20 (PDFs dos planos na release `planos-2026`). E22 fechada: o run agendado de 04/11 às 17h15 UTC
+**Etapa atual: E23zb** (resumo semanal por e-mail; código pronto, falta a configuração do Gmail e o teste). Login, parte 2 (E23za, escolhas na conta) fechada em 2026-12-05. E23z (entrar com o Google) no ar em 2026-12-05, aberta a qualquer conta Google. E23j (filtro por tema na aba Propostas do crachá) fica para depois. E23h fechada em 2026-11-22 (`/cargos` e `/dicionario`). E23x e E23y (página do executivo) fechadas em 2026-11-21, antes da E23h, a pedido do usuário. E23g fechada em 2026-11-21 (`/propostas`). E23n fechada em 2026-11-20 (PDFs dos planos na release `planos-2026`). E22 fechada: o run agendado de 04/11 às 17h15 UTC
 terminou verde. E22b, E23, E23b, E23c, E23i, E23k, E23l, E23o, E23p, E23q, E23r, E23s, E23t, E23u, E23v e E23w foram feitas adiantadas a pedido do usuário.
 
 Regras de cada etapa:
@@ -781,6 +781,25 @@ domínio próprio e Resend antes de abrir ao público).
 - [x] Textos: cartão do Monitorando ("Salvo na sua conta"), rodapés do "Quem votei" e do Monitorando, `/entrar`, Privacidade.
 - Pronto quando: entrar sobe o que estava no navegador, a mudança chega à conta, sair limpa o aparelho e entrar de novo traz
   tudo de volta. (Testado no preview com a conta do usuário em 2026-12-05.)
+
+### E23zb · Resumo semanal por e-mail (newsletter; código de 2026-12-05, retomado em 2026-12-20)
+- [x] Migração 0018 (`inscricoes_resumo`): uma linha só para quem marcou; RLS (ver, criar e apagar só a própria), token de
+      descadastro gerado pelo banco, `descadastrar_resumo(token)` sem login, apagada com a conta.
+- [x] Caixa "Quero receber o resumo semanal por e-mail" em `/entrar`, desmarcada (`components/InscricaoResumo.tsx`, `/api/resumo`).
+- [x] Descadastro em todo e-mail: `List-Unsubscribe` de um clique (RFC 8058, POST) e página de confirmação
+      (`/resumo/descadastrar`; o GET só leva à página, porque antivírus abrem links sozinhos).
+- [x] Montagem (`lib/resumo-semanal.ts`, sem rede, com testes): semana de segunda a domingo; votos nominais (uma linha por
+      matéria e dia, o texto principal por inteiro), propostas, notícias das agências e, do presidente, atos sem rotina; até 12
+      por tipo; semana vazia não gera e-mail.
+- [x] Envio (`scripts/resumo/enviar.ts`, `npm run resumo`): SMTP do Gmail com senha de app em `lib/smtp.ts` (só `node:tls`,
+      sem dependência); `--sem-enviar` grava prévias em HTML, `--so=<e-mail>`, `--forcar`, `--hoje=`; `ultimo_envio` evita repetir;
+      o log nunca mostra e-mails. Workflow `.github/workflows/resumo.yml`, segunda-feira 09:00 de Brasília.
+- [x] Privacidade em `/como-funciona#privacidade`.
+- [ ] Usuário: rodar a 0018; criar a senha de app do Gmail que vai enviar; `GMAIL_USUARIO` e `GMAIL_SENHA_APP` no `.env.local`
+      e nos segredos do GitHub (`SUPABASE_URL` e `SUPABASE_SECRET_KEY` já estão lá).
+- [ ] Testar: marcar a caixa no preview, prévia com `--sem-enviar`, envio só para o usuário com `--so=`, descadastro pelo link.
+- Pronto quando: o usuário recebe no próprio e-mail o resumo de uma semana real, o "cancelar" do Gmail e o link do rodapé
+  descadastram, e o workflow roda verde pelo `workflow_dispatch` com prévia.
 
 ### E23i · Crachá completo
 O que falta do crachá do protótipo com dado que já existe: "Votou com o partido?" (orientação do

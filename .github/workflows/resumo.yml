@@ -1,0 +1,37 @@
+# Resumo semanal por e-mail (scripts/resumo/enviar.ts): toda segunda-feira, o que os políticos monitorados por cada
+# inscrito fizeram na semana anterior. Roda depois do cron diário (06:17 em Brasília), para usar a coleta do dia.
+# Só lê o banco e envia pelo Gmail; o log mostra contagens, nunca e-mails.
+name: Resumo semanal
+on:
+  schedule:
+    - cron: "0 12 * * 1" # segunda-feira, 09:00 em Brasília
+  workflow_dispatch:
+    inputs:
+      previa:
+        description: "Só montar, sem enviar"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: resumo
+  cancel-in-progress: false
+jobs:
+  resumo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Envia o resumo
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          GMAIL_USUARIO: ${{ secrets.GMAIL_USUARIO }}
+          GMAIL_SENHA_APP: ${{ secrets.GMAIL_SENHA_APP }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: npm run resumo -- ${{ inputs.previa && '--sem-enviar' || '' }}

@@ -140,3 +140,37 @@ export async function gravarEscolhas(acesso: string, e: { monitorando: unknown; 
   });
   return r.ok;
 }
+
+// ---------- Resumo semanal por e-mail (inscrição própria; migração 0018) ----------
+
+/** A pessoa está inscrita? null = falhou. */
+export async function inscritoNoResumo(acesso: string): Promise<boolean | null> {
+  const id = usuarioDoToken(acesso);
+  if (!id) return null;
+  const { url, headers } = comoPessoa(acesso);
+  const r = await fetch(`${url}/rest/v1/inscricoes_resumo?select=usuario&usuario=eq.${id}`, { headers, cache: "no-store", signal: AbortSignal.timeout(15_000) });
+  return r.ok ? ((await r.json()) as unknown[]).length > 0 : null;
+}
+
+export async function mudarInscricao(acesso: string, inscrever: boolean): Promise<boolean> {
+  const id = usuarioDoToken(acesso);
+  if (!id) return false;
+  const { url, headers } = comoPessoa(acesso);
+  const r = inscrever
+    ? await fetch(`${url}/rest/v1/inscricoes_resumo?on_conflict=usuario`, {
+      method: "POST", headers: { ...headers, Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify({ usuario: id }), signal: AbortSignal.timeout(15_000),
+    })
+    : await fetch(`${url}/rest/v1/inscricoes_resumo?usuario=eq.${id}`, { method: "DELETE", headers, signal: AbortSignal.timeout(15_000) });
+  return r.ok;
+}
+
+/** Descadastro pelo link do e-mail, sem login: só apaga a inscrição daquele token. "nao-existe": já cancelada ou conta excluída. */
+export async function descadastrarPorToken(token: string): Promise<"feito" | "nao-existe" | "falhou"> {
+  if (!/^[0-9a-f-]{36}$/i.test(token)) return "nao-existe";
+  const { url, chave } = cliente("publicavel");
+  const r = await fetch(`${url}/rest/v1/rpc/descadastrar_resumo`, {
+    method: "POST", headers: { apikey: chave, "Content-Type": "application/json" }, body: JSON.stringify({ t: token }), signal: AbortSignal.timeout(15_000),
+  }).catch(() => null);
+  if (!r?.ok) return "falhou";
+  return (await r.json()) === true ? "feito" : "nao-existe";
+}

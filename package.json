@@ -16,7 +16,8 @@
     "supabase:conferir": "tsx --env-file-if-exists=.env.local scripts/supabase-conferir.ts",
     "rede": "node scripts/rede.ts",
     "precalcular": "tsx --env-file-if-exists=.env.local scripts/precalcular.ts",
-    "cron": "tsx --env-file-if-exists=.env.local scripts/cron/index.ts"
+    "cron": "tsx --env-file-if-exists=.env.local scripts/cron/index.ts",
+    "resumo": "tsx --env-file-if-exists=.env.local scripts/resumo/enviar.ts"
   },
   "devDependencies": {
     "@duckdb/node-api": "^2.0.0-r.1",

@@ -15,6 +15,19 @@ Modelo:
 
 ---
 
+## 2026-12-20 · E23zb (resumo semanal, código pronto)
+**Feito:** retomado o código da newsletter escrito em 2026-12-05 e não registrado (migração 0018 já rodada; o usuário já estava
+inscrito). Prévia real com `npm run resumo -- --sem-enviar` (semana de 07 a 13/12, Derrite: 12 votações em 4 linhas). Corrigido
+na prévia: `manchete` cortava só o primeiro artigo de uma lista ("40, 109, 149... da Constituição"); agora a lista inteira sai,
+inclusive com ", e 351" e "todos do" (comparação antiga × nova em 29.946 ementas: 81 mudaram, todas melhores ou iguais; 3 casos
+reais em `tests/titulo.test.ts`). Ementa longa cortada em 150 caracteres, como na busca. Descadastro distingue "feito", "já não
+existe" e "falhou". Privacidade em `/como-funciona`. 179 testes.
+**Decidido:** o e-mail não usa o título da agência: `tituloDaAgencia` pega a notícia mais próxima da matéria e, em 11/12, deu
+"aprova em 1º turno" ao voto do 2º turno (e "regime de urgência para quatro propostas" ao texto principal do PL 6155/2026); no
+e-mail uma linha junta todas as votações da matéria no dia. O site tem o mesmo problema nos cartões de votação (a ver).
+**Próximo passo:** o usuário cria a senha de app do Gmail que envia; `GMAIL_USUARIO`/`GMAIL_SENHA_APP` no `.env.local` e nos
+segredos do GitHub; envio só para ele com `--so=`; testar o "cancelar" do Gmail e o link do rodapé; push.
+
 ## 2026-12-05 · E23za (escolhas na conta)
 **Feito:** migração 0017 (`escolhas_conta`, RLS, rodada pelo usuário), `/api/escolhas`, `lib/escolhas-conta.ts` (validação e soma)
 e `lib/sincronizar-conta.ts` (lê a conta uma vez por aba, soma na primeira vez no aparelho, grava a cada mudança, Sair limpa o

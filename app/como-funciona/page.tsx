@@ -431,6 +431,9 @@ export default async function ComoFunciona() {
             Sem conta, nada disso vai para o servidor: o navegador baixa os dados públicos de cada pessoa e compara ali mesmo, e limpar os
             dados do navegador apaga a lista. Com a conta, uma cópia fica salva nela, que só você lê e altera, para aparecer em outros
             aparelhos; ao sair, a lista sai deste navegador e continua na conta.</li>
+          <li>O resumo semanal por e-mail só chega a quem marca “Quero receber” na conta (começa desmarcado). Toda segunda-feira, um
+            programa do site lê quem você monitora e envia o resumo ao e-mail da conta, pelo Gmail do projeto. O e-mail não é usado para
+            mais nada nem passado a ninguém. Todo resumo tem o link para cancelar, que funciona sem entrar; excluir a conta também cancela.</li>
           <li>O botão “Receber avisos” só explica que avisos ainda não existem. Ele não pede nem guarda e-mail, telefone ou qualquer contato.</li>
           <li>Cookies só para quem entra na conta: os de sessão, que o JavaScript da página não lê, e um com o e-mail, para o topo mostrar que você entrou. Sem ferramenta de medição de audiência.</li>
           <li>As fotos são carregadas direto dos servidores oficiais da Câmara, do Senado e do TSE. Esses servidores recebem o pedido da imagem, sem o endereço da página que você está vendo (política de referência <code>same-origin</code>).</li>
