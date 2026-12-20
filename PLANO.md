@@ -3,7 +3,7 @@
 Cada etapa cabe numa sessão de trabalho (um dia). A ordem importa: cada uma usa o que a
 anterior produziu. Marcar `[x]` quando concluída e registrar a sessão no `DIARIO.md`.
 
-**Etapa atual: E23j** (temas das propostas e votações; confirmar com o usuário ao começar). E23zb (resumo semanal por e-mail) fechada em 2026-12-20, no ar. Login, parte 2 (E23za, escolhas na conta) fechada em 2026-12-05. E23z (entrar com o Google) no ar em 2026-12-05, aberta a qualquer conta Google. E23j (filtro por tema na aba Propostas do crachá) fica para depois. E23h fechada em 2026-11-22 (`/cargos` e `/dicionario`). E23x e E23y (página do executivo) fechadas em 2026-11-21, antes da E23h, a pedido do usuário. E23g fechada em 2026-11-21 (`/propostas`). E23n fechada em 2026-11-20 (PDFs dos planos na release `planos-2026`). E22 fechada: o run agendado de 04/11 às 17h15 UTC
+**Etapa atual: E23zc** (avisos por e-mail de votação ou projeto marcado; mudança de escopo de 2026-12-20). E23j (temas) depois. E23zb (resumo semanal por e-mail) fechada em 2026-12-20, no ar. Login, parte 2 (E23za, escolhas na conta) fechada em 2026-12-05. E23z (entrar com o Google) no ar em 2026-12-05, aberta a qualquer conta Google. E23j (filtro por tema na aba Propostas do crachá) fica para depois. E23h fechada em 2026-11-22 (`/cargos` e `/dicionario`). E23x e E23y (página do executivo) fechadas em 2026-11-21, antes da E23h, a pedido do usuário. E23g fechada em 2026-11-21 (`/propostas`). E23n fechada em 2026-11-20 (PDFs dos planos na release `planos-2026`). E22 fechada: o run agendado de 04/11 às 17h15 UTC
 terminou verde. E22b, E23, E23b, E23c, E23i, E23k, E23l, E23o, E23p, E23q, E23r, E23s, E23t, E23u, E23v e E23w foram feitas adiantadas a pedido do usuário.
 
 Regras de cada etapa:
@@ -821,6 +821,17 @@ emendas seguem ocultos até ter dado.
       (`lib/fidelidade.ts`, `scripts/cron/fidelidade.ts`); bloco de nome cortado sem o partido fica
       fora (quase todo 2025 de MDB, Republicanos, Podemos, PSDB); mínimo de 20 votações.
 - Pronto quando: o crachá no layout do protótipo, só com dado real, no ar com os números novos.
+
+### E23zc · Avisos por e-mail de votação ou projeto (mudança de escopo de 2026-12-20)
+O usuário tirou "aviso real por votação" do fora de escopo: o site começa com poucas pessoas e o Gmail do projeto dá conta.
+- [ ] Modelos dos três e-mails (`lib/avisos-email.ts`, mesmo visual do resumo: cartões claros): véspera ("está na pauta de
+      amanhã"), no dia ("está na pauta de hoje") e resultado (placar em barras de HTML, resultado, regra de aprovação e o voto de
+      cada monitorado, inclusive "não votou"). Aprovar com o usuário antes do resto.
+- [ ] Tabela `avisos` (migração 0019): conta, item (votação da pauta ou projeto), o que já foi enviado; RLS só a própria linha.
+- [ ] Botão "Receber avisos" de verdade (com a conta; sem conta, leva a `/entrar`), na votação da pauta e no projeto.
+- [ ] Envio pelo cron diário (depois da coleta): véspera e dia pela tabela `pauta`; resultado quando a votação nominal chega.
+      Descadastro em todo e-mail. Privacidade em `/como-funciona`.
+- Pronto quando: o usuário marca um item real da pauta e recebe os três e-mails dele.
 
 ### E23j · Temas das propostas e votações
 Classificação oficial de tema, nas duas Casas: Câmara, arquivo anual `proposicoesTemas-{ano}.csv`

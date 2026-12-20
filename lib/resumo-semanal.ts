@@ -63,14 +63,14 @@ const tituloDe = (ementa: string | null, reserva: string) => curta(manchete(emen
 
 const vazio = (b: BlocoPessoa) => !b.votos.length && !b.propostas.length && !b.noticias.length && !b.atos.length;
 
-const escapar = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+export const escapar = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** Uma linha do e-mail. `depois` é o fim da linha no texto puro; `etapa`, `selo`, `resultado` e `nota` são o mesmo no HTML. */
 interface Linha {
   data: string; antes: string | null; titulo: string; depois: string | null; href: string;
   etapa?: string; selo?: { texto: string; tom: Tom }; resultado?: ItemVoto["resultado"]; nota?: string;
 }
-type Tom = "verde" | "vermelho" | "ambar" | "cinza" | "azul";
+export type Tom = "verde" | "vermelho" | "ambar" | "cinza" | "azul";
 
 const textoVoto = (v: ItemVoto) => `${ROTULO_VOTO[v.voto]}${v.resultado ? ` · ${v.resultado === "aprovada" ? "aprovada" : "rejeitada"}` : ""}`;
 const principal = (v: ItemVoto) => !!v.votado && /^(texto principal|redação final)/.test(v.votado);
@@ -168,7 +168,7 @@ export function montarEmail(semana: Semana, todos: BlocoPessoa[], site: string, 
 // Tabelas e estilo inline: é o que o Gmail, o Outlook e o Apple Mail mostram igual. Fundo claro de propósito: e-mail escuro
 // sai invertido ou desbotado no modo escuro de alguns leitores.
 
-const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+export const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const diaMes = (iso: string) => `${iso.slice(8, 10)} de ${MESES[Number(iso.slice(5, 7)) - 1]}`;
 /** "07 a 13 de dezembro"; "30 de novembro a 06 de dezembro". */
 export function periodoPorExtenso(s: Semana): string {
@@ -180,23 +180,23 @@ export function nomeLegivel(nome: string): string {
   if (/\p{Ll}/u.test(nome)) return nome;
   return nome.toLocaleLowerCase("pt-BR").split(/(\s+|-)/).map((p, i) => (i > 0 && MINUSCULAS.has(p) ? p : p.charAt(0).toLocaleUpperCase("pt-BR") + p.slice(1))).join("");
 }
-const maiuscula = (x: string) => x.charAt(0).toLocaleUpperCase("pt-BR") + x.slice(1);
-const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
+export const maiuscula = (x: string) => x.charAt(0).toLocaleUpperCase("pt-BR") + x.slice(1);
+export const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 
-const TOM_VOTO: Record<TipoVoto, Tom> = {
+export const TOM_VOTO: Record<TipoVoto, Tom> = {
   sim: "verde", nao: "vermelho", abstencao: "ambar", obstrucao: "ambar", art17: "cinza", nao_informado: "cinza", secreto: "cinza", ausente: "cinza",
 };
-const CORES: Record<Tom, { fundo: string; texto: string }> = {
+export const CORES: Record<Tom, { fundo: string; texto: string }> = {
   verde: { fundo: "#EAF3DE", texto: "#27500A" }, vermelho: { fundo: "#FCEBEB", texto: "#791F1F" }, ambar: { fundo: "#FAEEDA", texto: "#633806" },
   cinza: { fundo: "#EFEFF4", texto: "#444448" }, azul: { fundo: "#E6F1FB", texto: "#0C447C" },
 };
-const FONTE = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
-const CINZA = "#6E6E73";
+export const FONTE = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+export const CINZA = "#6E6E73";
 
-const selo = (x: { texto: string; tom: Tom }) =>
+export const selo = (x: { texto: string; tom: Tom }) =>
   `<span style="display:inline-block;background:${CORES[x.tom].fundo};color:${CORES[x.tom].texto};font-size:12px;font-weight:600;line-height:16px;padding:3px 9px;border-radius:7px">${escapar(x.texto)}</span>`;
 
-function foto(b: BlocoPessoa): string {
+export function foto(b: Pick<BlocoPessoa, "nome" | "foto">): string {
   const iniciais = b.nome.split(/\s+/).filter((p) => p.length > 2 || /^[A-ZÁ-Ú]/.test(p)).map((p) => p[0]).slice(0, 2).join("").toUpperCase();
   return b.foto
     ? `<img src="${escapar(b.foto)}" width="52" height="52" alt="" style="display:block;width:52px;height:52px;border-radius:26px;object-fit:cover;background:#E5E5EA;border:0">`
