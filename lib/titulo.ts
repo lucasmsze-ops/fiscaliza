@@ -126,9 +126,9 @@ export function ementaLimpa(ementa: string): string {
 /** Lei citada pelo número, como `ementaLimpa` a deixa ("Lei Complementar 200/2023", "Decreto-Lei 2.848/1940"). */
 const LEI_NO_ALVO = /\b(?:Lei Complementar|Decreto-Lei|Lei|Decreto Legislativo|Decreto|Medida Provisória|Emenda Constitucional)\s+[\d.]+\/\d{4}/g;
 
-/** "§ 4º ao art. 16 da", "a redação do inciso I do caput do art. 4º da", "parágrafo único ao art. 5º do": o dispositivo antes da lei. */
+/** "§ 4º ao art. 16 da", "a redação do inciso I do caput do art. 4º da", "parágrafo único ao art. 5º do", "os arts. 37, 40 e 203 da": o dispositivo antes da lei. */
 const CONECTOR = "(?:d[oa]s?|a[os]?|à|às|n[oa]s?)\\s+";
-const ALVO_DISPOSITIVO = new RegExp(`^(?:redação\\s+)?(?:(?:${CONECTOR})?(?:inciso|alínea|parágrafo|caput|§+|arts?\\.|artigos?)\\s*[\\w.º-]*(?:\\s+único)?(?:,|\\s+e)?\\s*)+(?:${CONECTOR})?`, "i");
+const ALVO_DISPOSITIVO = new RegExp(`^(?:redação\\s+)?(?:(?:${CONECTOR})?(?:inciso|alínea|parágrafo|caput|§+|arts?\\.|artigos?)\\s*[\\w.º-]*(?:\\s*,\\s*\\d[\\w.º-]*|,?\\s+e\\s+\\d[\\w.º-]*)*(?:\\s+único)?(?:,|\\s+e)?\\s*)+(?:(?:todos|todas|ambos|ambas)\\s+)?(?:${CONECTOR})?`, "i");
 /** Manchete acima disto corta na primeira oração (as seguintes, depois de ";", são outras mudanças), se sobrar o bastante. */
 const MANCHETE_LONGA = 180;
 const primeiraOracao = (s: string) => {

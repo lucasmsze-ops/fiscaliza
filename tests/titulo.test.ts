@@ -15,6 +15,14 @@ describe("manchete (títulos curtos, 2026-11-20)", () => {
     expect(manchete("Altera a Lei Complementar nº 179, de 24 de fevereiro de 2021, para dispor sobre a nomeação e exoneração do presidente do Banco Central."))
       .toBe("Lei Complementar 179/2021: nomeação e exoneração do presidente do Banco Central");
   });
+  it("lista de artigos inteira sai do alvo, inclusive com ', e' e 'todos do' (2026-12-20)", () => {
+    expect(manchete("Altera os arts. 37, 40, 109, 149, 167, 195, 201 e 203 da Constituição, para dispor sobre a seguridade social, estabelece regras de transição e dá outras providências"))
+      .toBe("Constituição: seguridade social, estabelece regras de transição");
+    expect(manchete("Altera o artigo 121, 146, 147-A, 150, 157, 158, e 351 do Decreto Lei nº 2.848, de 07 de dezembro de 1940, para prever o aumento das penas no caso de crime cometido com emprego de arma de fogo furtada ou roubada de agente de segurança pública e dá outras providências."))
+      .toMatch(/^Decreto Lei 2\.848\/1940: prever o aumento das penas/);
+    expect(manchete("Altera os artigos 34, 50, 57 e 63, todos do Regimento Interno da Câmara dos Deputados para conferir maior agilidade e produtividade aos trabalhos legislativos nas Comissões."))
+      .toBe("Regimento Interno da Câmara dos Deputados: conferir maior agilidade e produtividade aos trabalhos legislativos nas Comissões");
+  });
   it("'Dispõe sobre' sai; 'e dá outras providências' sai; o resto do texto oficial não muda", () => {
     expect(manchete("Dispõe sobre a criação das Áreas Especiais para Desenvolvimento Turístico – AEDT, e dá outras providências."))
       .toBe("Criação das Áreas Especiais para Desenvolvimento Turístico – AEDT");
