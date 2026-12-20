@@ -195,6 +195,8 @@ export async function mudarAviso(acesso: string, casa: "camara" | "senado", mate
     }).catch(() => null)
     : await fetch(`${url}/rest/v1/avisos?usuario=eq.${id}&casa=eq.${casa}&materia=eq.${encodeURIComponent(materia)}`, { method: "DELETE", headers, signal: AbortSignal.timeout(15_000) }).catch(() => null);
   if (r?.ok) return "ok";
+  // Só o código e a mensagem do banco (nada da pessoa), para o log da Vercel.
+  console.error(`avisos ${quer ? "insert" : "delete"}: ${r ? `HTTP ${r.status} ${(await r.text().catch(() => "")).slice(0, 300)}` : "sem resposta"}`);
   // O teto de 50 está na política de insert: o PostgREST responde 403 (violação de RLS).
   return quer && r?.status === 403 ? "cheio" : "falhou";
 }
