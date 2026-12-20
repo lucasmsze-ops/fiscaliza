@@ -45,3 +45,6 @@ $$;
 
 revoke all on function public.parar_aviso(uuid) from public;
 grant execute on function public.parar_aviso(uuid) to anon, authenticated;
+
+-- A API (PostgREST) relê as tabelas na hora.
+notify pgrst, 'reload schema';
