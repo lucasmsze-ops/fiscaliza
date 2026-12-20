@@ -29,8 +29,12 @@ e-mail uma linha junta todas as votações da matéria no dia. O site tem o mesm
 `/como-funciona`). O título de toda votação (cartões, Início, página da votação, busca de Votações) passou a ser o do projeto:
 a manchete da agência falava do resultado ("Câmara aprova...") e às vezes de outra etapa ("Câmara pode votar na segunda-feira..."
 num requerimento). Ela segue só como termo de busca ("ajuste fiscal" acha a PEC 287/2016). A coluna `noticias.materias` continua.
-**Próximo passo:** o usuário cria a senha de app do Gmail que envia; `GMAIL_USUARIO`/`GMAIL_SENHA_APP` no `.env.local` e nos
-segredos do GitHub; envio só para ele com `--so=`; testar o "cancelar" do Gmail e o link do rodapé; push.
+**No ar (push 6aecf8d):** conta `fiscaliza.newsletter@gmail.com` criada pelo usuário, senha de app gravada no `.env.local` e no
+GitHub por um script no Terminal (a primeira tentativa colou a senha 5 vezes: o script agora aceita isso). A conta do usuário no
+site tinha sido recriada no dia, o que apagou a inscrição antiga (cascade, como previsto). Ele se inscreveu em produção, recebeu
+o resumo de 07 a 13/12 na caixa de entrada e cancelou pelo e-mail; workflow com prévia verde.
+**Próximo passo:** o usuário marca de novo a caixa em `/entrar` para seguir recebendo; segunda, 09:00, primeiro envio automático
+(14 a 20/12): conferir o run. Depois, E23j.
 
 ## 2026-12-05 · E23za (escolhas na conta)
 **Feito:** migração 0017 (`escolhas_conta`, RLS, rodada pelo usuário), `/api/escolhas`, `lib/escolhas-conta.ts` (validação e soma)

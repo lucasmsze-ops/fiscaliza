@@ -3,7 +3,7 @@
 Cada etapa cabe numa sessão de trabalho (um dia). A ordem importa: cada uma usa o que a
 anterior produziu. Marcar `[x]` quando concluída e registrar a sessão no `DIARIO.md`.
 
-**Etapa atual: E23zb** (resumo semanal por e-mail; código pronto, falta a configuração do Gmail e o teste). Login, parte 2 (E23za, escolhas na conta) fechada em 2026-12-05. E23z (entrar com o Google) no ar em 2026-12-05, aberta a qualquer conta Google. E23j (filtro por tema na aba Propostas do crachá) fica para depois. E23h fechada em 2026-11-22 (`/cargos` e `/dicionario`). E23x e E23y (página do executivo) fechadas em 2026-11-21, antes da E23h, a pedido do usuário. E23g fechada em 2026-11-21 (`/propostas`). E23n fechada em 2026-11-20 (PDFs dos planos na release `planos-2026`). E22 fechada: o run agendado de 04/11 às 17h15 UTC
+**Etapa atual: E23j** (temas das propostas e votações; confirmar com o usuário ao começar). E23zb (resumo semanal por e-mail) fechada em 2026-12-20, no ar. Login, parte 2 (E23za, escolhas na conta) fechada em 2026-12-05. E23z (entrar com o Google) no ar em 2026-12-05, aberta a qualquer conta Google. E23j (filtro por tema na aba Propostas do crachá) fica para depois. E23h fechada em 2026-11-22 (`/cargos` e `/dicionario`). E23x e E23y (página do executivo) fechadas em 2026-11-21, antes da E23h, a pedido do usuário. E23g fechada em 2026-11-21 (`/propostas`). E23n fechada em 2026-11-20 (PDFs dos planos na release `planos-2026`). E22 fechada: o run agendado de 04/11 às 17h15 UTC
 terminou verde. E22b, E23, E23b, E23c, E23i, E23k, E23l, E23o, E23p, E23q, E23r, E23s, E23t, E23u, E23v e E23w foram feitas adiantadas a pedido do usuário.
 
 Regras de cada etapa:
@@ -795,9 +795,10 @@ domínio próprio e Resend antes de abrir ao público).
       sem dependência); `--sem-enviar` grava prévias em HTML, `--so=<e-mail>`, `--forcar`, `--hoje=`; `ultimo_envio` evita repetir;
       o log nunca mostra e-mails. Workflow `.github/workflows/resumo.yml`, segunda-feira 09:00 de Brasília.
 - [x] Privacidade em `/como-funciona#privacidade`.
-- [ ] Usuário: rodar a 0018; criar a senha de app do Gmail que vai enviar; `GMAIL_USUARIO` e `GMAIL_SENHA_APP` no `.env.local`
-      e nos segredos do GitHub (`SUPABASE_URL` e `SUPABASE_SECRET_KEY` já estão lá).
-- [ ] Testar: marcar a caixa no preview, prévia com `--sem-enviar`, envio só para o usuário com `--so=`, descadastro pelo link.
+- [x] Conta do projeto `fiscaliza.newsletter@gmail.com` com senha de app; `GMAIL_USUARIO` e `GMAIL_SENHA_APP` no `.env.local` e nos
+      segredos do GitHub (gravados por um script no Terminal, sem a senha passar pelo chat).
+- [x] Testado em produção em 2026-12-20: inscrição em `/entrar`, resumo recebido na caixa de entrada, descadastro pelo e-mail,
+      workflow com prévia verde (run 50679380447).
 - Pronto quando: o usuário recebe no próprio e-mail o resumo de uma semana real, o "cancelar" do Gmail e o link do rodapé
   descadastram, e o workflow roda verde pelo `workflow_dispatch` com prévia.
 
