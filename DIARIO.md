@@ -1282,3 +1282,28 @@ já estão em `dadosabertos.tse.jus.br`; instalar `@duckdb/node-api`; baixar SP 
 real antes de desenhar. DuckDB via pacote npm (CLI não instalado). Supabase só na E17.
 **Lacunas:** nenhuma ainda.
 **Próximo passo:** E0 — `package.json`, `lib/http.ts`, `lib/types.ts`, `scripts/ping.ts`.
+
+## 2026-12-20 (noite) · E23zc · Avisos por e-mail de votação ou projeto
+
+**Mudança de escopo (pedido do usuário):** "aviso real por votação" saiu do fora de escopo; o site começa com poucas pessoas e o
+Gmail do projeto dá conta (CLAUDE.md, princípio 3 e "Avisos por e-mail").
+
+**Feito:** modelos de véspera, dia e resultado (`lib/avisos-email.ts`, visual do resumo; placar em barras de HTML; voto de cada
+monitorado, inclusive "não votou"); tabela `avisos` (migrações 0019 e 0020); botão "Avisar" de verdade nos cartões da pauta e na
+página da votação (`components/AvisarMateria.tsx`; sem conta, explica e leva a `/entrar`); envio no fim do cron diário
+(`scripts/avisos/enviar.ts`, `npm run avisos`); "Parar este aviso" de um clique; privacidade em `/como-funciona`. A pedido do
+usuário, todo aviso leva o **caminho até virar lei** (`lib/caminho.ts`, regras da Constituição por tipo; Casa de origem,
+situação e norma gerada pelas APIs da Câmara e do Senado no cron).
+
+**Erro e conserto:** a política de insert da 0019 contava as linhas consultando a própria tabela; o Postgres recusa ("infinite
+recursion detected in policy") e todo "Avisar" falhava em produção. A 0020 passa o teto de 50 para uma função security definer.
+Lição: política de RLS nunca consulta a própria tabela.
+
+**Achado:** a Câmara vota a apensada sob o número da principal (PEC 287/2016 aprovou a PEC 26/2026, do Senado, que virou a EC
+143). O caminho segue o texto votado; o título da votação no site e no e-mail ainda usa a ementa da principal (a consertar).
+
+**Teste real:** o usuário marcou o PL 2338/2023 (inteligência artificial, pauta da Câmara de 21/12) e o aviso de véspera saiu.
+
+**Próximo passo:** conferir o aviso do dia no cron de 21/12 e o resultado, se houver votação nominal; título das votações de
+apensadas; depois, E23j (temas).
+
