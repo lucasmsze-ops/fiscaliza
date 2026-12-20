@@ -434,7 +434,12 @@ export default async function ComoFunciona() {
           <li>O resumo semanal por e-mail só chega a quem marca “Quero receber” na conta (começa desmarcado). Toda segunda-feira, um
             programa do site lê quem você monitora e envia o resumo ao e-mail da conta, pelo Gmail do projeto. O e-mail não é usado para
             mais nada nem passado a ninguém. Todo resumo tem o link para cancelar, que funciona sem entrar; excluir a conta também cancela.</li>
-          <li>O botão “Receber avisos” só explica que avisos ainda não existem. Ele não pede nem guarda e-mail, telefone ou qualquer contato.</li>
+          <li>O botão “Avisar”, nos cartões da pauta e na página de cada votação, só funciona com a conta. Ele guarda a matéria marcada
+            (“PEC 287/2016”, da Câmara ou do Senado) e manda, para o e-mail da conta, até três avisos: na véspera e no dia em que ela
+            estiver na pauta do Plenário (a pauta muda: o aviso diz que está na pauta, não que vai ser votada) e depois da votação
+            nominal, com o placar e o voto de quem você monitora. Os avisos saem de manhã, depois da coleta diária; o resultado chega
+            na manhã seguinte à votação. Cada e-mail tem o link para parar aquele aviso, e tocar de novo no botão também para.
+            Até 50 matérias por conta. Nunca telefone ou outro contato.</li>
           <li>Cookies só para quem entra na conta: os de sessão, que o JavaScript da página não lê, e um com o e-mail, para o topo mostrar que você entrou. Sem ferramenta de medição de audiência.</li>
           <li>As fotos são carregadas direto dos servidores oficiais da Câmara, do Senado e do TSE. Esses servidores recebem o pedido da imagem, sem o endereço da página que você está vendo (política de referência <code>same-origin</code>).</li>
         </ul>

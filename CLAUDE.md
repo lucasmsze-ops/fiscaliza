@@ -24,8 +24,10 @@ continua sendo o recorte de SP da sonda (testes e modo JSON); o estado do cron e
 **Avisos por e-mail (mudança de escopo de 2026-12-20, E23zc):** quem tem conta marca uma votação da pauta ou um projeto e
 recebe, pelo Gmail do projeto, três e-mails: na véspera (o item está na pauta do dia seguinte), no dia (está na pauta de hoje)
 e depois (o resultado, com o placar em barras de HTML e o voto de cada político que a pessoa monitora, inclusive quem não
-votou). A pauta muda: o aviso diz "está na pauta", nunca "vai ser votado". Até a E23zc ficar pronta, o botão "Receber avisos"
-segue como *fake door* (explica e conta o toque, cookieless). Limite do Gmail (~500 e-mails/dia): com mais gente, domínio
+votou). A pauta muda: o aviso diz "está na pauta", nunca "vai ser votado". O botão é `components/AvisarMateria.tsx` ("Avisar", nos cartões da
+pauta e na página da votação; sem conta, explica e leva a `/entrar`); a tabela é `avisos` (migração 0019, teto de 50 por
+conta, `parar_aviso(token)` no link de todo e-mail); o envio é `scripts/avisos/enviar.ts` (`npm run avisos`), no fim do
+cron diário. A matéria é casa + número ("camara|PEC 287/2016"): a mesma matéria na outra Casa é outra marcação. Limite do Gmail (~500 e-mails/dia): com mais gente, domínio
 próprio e Resend.
 
 ## Stack

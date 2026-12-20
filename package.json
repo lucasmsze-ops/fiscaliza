@@ -17,6 +17,7 @@
     "rede": "node scripts/rede.ts",
     "precalcular": "tsx --env-file-if-exists=.env.local scripts/precalcular.ts",
     "cron": "tsx --env-file-if-exists=.env.local scripts/cron/index.ts",
+    "avisos": "tsx --env-file-if-exists=.env.local scripts/avisos/enviar.ts",
     "resumo": "tsx --env-file-if-exists=.env.local scripts/resumo/enviar.ts"
   },
   "devDependencies": {

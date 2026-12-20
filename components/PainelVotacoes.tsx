@@ -7,7 +7,7 @@ import { tipoPorExtenso } from "@/lib/votacao";
 import { manchete } from "@/lib/titulo";
 import { BuscaTopo } from "./BuscaTopo";
 import { CartaoVotacao, Tema } from "./CartaoVotacao";
-import { ReceberAvisos } from "./ReceberAvisos";
+import { AvisarMateria } from "./AvisarMateria";
 import { CARD, TITULO_PAGINA, CHIP, SEGMENTO, SEGMENTO_ON, SEGMENTOS } from "@/lib/estilo";
 
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
@@ -27,8 +27,8 @@ const inicial = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const ddmm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
 /**
- * Item da pauta (protótipo Liquid Glass): Casa e hora em azul, temas, o assunto, a matéria, o "Avisar" (fake door,
- * CLAUDE.md) e o link para a página oficial do projeto, sempre em nova guia (pedido de 2026-11-20: o cartão não é clicável).
+ * Item da pauta (protótipo Liquid Glass): Casa e hora em azul, temas, o assunto, a matéria, o "Avisar" (avisos por
+ * e-mail, E23zc) e o link para a página oficial do projeto, sempre em nova guia (pedido de 2026-11-20: o cartão não é clicável).
  */
 export function CartaoPauta({ x }: { x: ItemPauta }) {
   const assunto = manchete(x.relacionada ? (x.ementaRelacionada ?? x.ementa) : x.ementa);
@@ -43,7 +43,7 @@ export function CartaoPauta({ x }: { x: ItemPauta }) {
         {x.apreciacao ? ` · ${x.apreciacao}` : ""}
       </span>
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-borda pt-2.5">
-        <ReceberAvisos id={`pauta-${x.id.replaceAll(":", "-")}`} sobre="desta votação" pequeno />
+        <AvisarMateria id={`pauta-${x.id.replaceAll(":", "-")}`} casa={x.casa} materia={x.relacionada ?? x.materia} />
         <a href={x.urlOficial} target="_blank" rel="noreferrer noopener" className="inline-flex min-h-11 items-center gap-1 text-[15px] font-semibold no-underline">
           Ver o projeto {x.casa === "senado" ? "no Senado" : "na Câmara"}
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-label="abre em nova guia" role="img"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>

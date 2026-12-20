@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AvisarMateria } from "@/components/AvisarMateria";
 import { BarraVoltar } from "@/components/BarraVoltar";
 import { ChipPartido } from "@/components/ChipPartido";
 import { SeloResultado, Tema } from "@/components/CartaoVotacao";
@@ -130,6 +131,8 @@ export default async function PaginaVotacao({ params }: Props) {
         {v.temas && v.temas.length > 0 && (
           <div className="mt-1 flex flex-wrap gap-1.5" aria-label="Temas oficiais">{v.temas.map((t) => <Tema key={t} t={t} />)}</div>
         )}
+        {/* Avisos dos próximos passos da matéria nesta Casa (E23zc). */}
+        {v.proposicao && <div className="mt-2"><AvisarMateria id="votacao" casa={v.casa} materia={v.proposicao} /></div>}
       </header>
 
       <section className="vidro grid gap-2 rounded-card p-[18px]" aria-labelledby="vt-oque">

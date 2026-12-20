@@ -174,3 +174,38 @@ export async function descadastrarPorToken(token: string): Promise<"feito" | "na
   if (!r?.ok) return "falhou";
   return (await r.json()) === true ? "feito" : "nao-existe";
 }
+
+/** Avisos (E23zc): as matérias que a pessoa marcou, como "camara|PEC 287/2016". null: falhou. */
+export async function avisosDaPessoa(acesso: string): Promise<string[] | null> {
+  const id = usuarioDoToken(acesso);
+  if (!id) return null;
+  const { url, headers } = comoPessoa(acesso);
+  const r = await fetch(`${url}/rest/v1/avisos?select=casa,materia&usuario=eq.${id}&order=criado_em`, { headers, cache: "no-store", signal: AbortSignal.timeout(15_000) }).catch(() => null);
+  return r?.ok ? ((await r.json()) as { casa: string; materia: string }[]).map((a) => `${a.casa}|${a.materia}`) : null;
+}
+
+/** Marca ou desmarca uma matéria. "cheio": já há 50 marcadas (teto da tabela). */
+export async function mudarAviso(acesso: string, casa: "camara" | "senado", materia: string, quer: boolean): Promise<"ok" | "cheio" | "falhou"> {
+  const id = usuarioDoToken(acesso);
+  if (!id) return "falhou";
+  const { url, headers } = comoPessoa(acesso);
+  const r = quer
+    ? await fetch(`${url}/rest/v1/avisos?on_conflict=usuario,casa,materia`, {
+      method: "POST", headers: { ...headers, Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify({ usuario: id, casa, materia }), signal: AbortSignal.timeout(15_000),
+    }).catch(() => null)
+    : await fetch(`${url}/rest/v1/avisos?usuario=eq.${id}&casa=eq.${casa}&materia=eq.${encodeURIComponent(materia)}`, { method: "DELETE", headers, signal: AbortSignal.timeout(15_000) }).catch(() => null);
+  if (r?.ok) return "ok";
+  // O teto de 50 está na política de insert: o PostgREST responde 403 (violação de RLS).
+  return quer && r?.status === 403 ? "cheio" : "falhou";
+}
+
+/** "Parar este aviso" pelo link do e-mail, sem login: apaga só o aviso daquele token. */
+export async function pararAvisoPorToken(token: string): Promise<"feito" | "nao-existe" | "falhou"> {
+  if (!/^[0-9a-f-]{36}$/i.test(token)) return "nao-existe";
+  const { url, chave } = cliente("publicavel");
+  const r = await fetch(`${url}/rest/v1/rpc/parar_aviso`, {
+    method: "POST", headers: { apikey: chave, "Content-Type": "application/json" }, body: JSON.stringify({ t: token }), signal: AbortSignal.timeout(15_000),
+  }).catch(() => null);
+  if (!r?.ok) return "falhou";
+  return (await r.json()) === true ? "feito" : "nao-existe";
+}

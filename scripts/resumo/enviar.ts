@@ -16,6 +16,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { rotuloCargo } from "../../lib/card";
+import { emailsDasContas, semEmails } from "../../lib/contas-admin";
 import { hojeBrasil } from "../../lib/datas";
 import { montarEmail, semanaAnterior, type BlocoPessoa, type ItemVoto } from "../../lib/resumo-semanal";
 import { Smtp } from "../../lib/smtp";
@@ -31,26 +32,11 @@ const SO = opcao("so")?.toLowerCase() ?? null;
 const SITE = (process.env.SITE_URL || "https://fiscaliza-rho.vercel.app").replace(/\/$/, "");
 const SEMANA = semanaAnterior(opcao("hoje") ?? hojeBrasil());
 
-const semEmails = (s: string) => s.replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, "<e-mail>");
 /** Lista para `in.(...)` do PostgREST, com aspas (os ids de votação têm dois-pontos). */
 const lista = (xs: Iterable<string>) => encodeURIComponent(`(${[...xs].map((x) => `"${x.replace(/"/g, "")}"`).join(",")})`);
 
 interface Inscricao { usuario: string; token: string; ultimo_envio: string | null }
 interface Escolhas { usuario: string; monitorando: { pessoas?: { id: string; nome: string }[] } }
-
-async function emails(c: Cliente): Promise<Map<string, string>> {
-  const m = new Map<string, string>();
-  const jwt = c.chave.startsWith("eyJ");
-  for (let pagina = 1; ; pagina++) {
-    const r = await fetch(`${c.url}/auth/v1/admin/users?page=${pagina}&per_page=1000`, {
-      headers: { apikey: c.chave, ...(jwt ? { Authorization: `Bearer ${c.chave}` } : {}) }, signal: AbortSignal.timeout(30_000),
-    });
-    if (!r.ok) throw new Error(`Auth admin: HTTP ${r.status}`);
-    const { users } = (await r.json()) as { users: { id: string; email?: string }[] };
-    for (const u of users) if (u.email) m.set(u.id, u.email);
-    if (users.length < 1000) return m;
-  }
-}
 
 async function marcarEnviado(c: Cliente, usuario: string) {
   const jwt = c.chave.startsWith("eyJ");
@@ -161,7 +147,7 @@ async function main() {
   const inscricoes = await selecionar<Inscricao>(c, "inscricoes_resumo", "select=usuario,token,ultimo_envio&order=usuario");
   if (!inscricoes.length) { console.log("Nenhum inscrito."); return; }
   const [mapaEmails, escolhas] = await Promise.all([
-    emails(c),
+    emailsDasContas(c),
     selecionar<Escolhas>(c, "escolhas_conta", `select=usuario,monitorando&usuario=in.${lista(inscricoes.map((i) => i.usuario))}&order=usuario`),
   ]);
   const monitorados = new Map(escolhas.map((e) => [e.usuario, (e.monitorando.pessoas ?? []).map((p) => p.id)]));

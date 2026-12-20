@@ -824,12 +824,12 @@ emendas seguem ocultos até ter dado.
 
 ### E23zc · Avisos por e-mail de votação ou projeto (mudança de escopo de 2026-12-20)
 O usuário tirou "aviso real por votação" do fora de escopo: o site começa com poucas pessoas e o Gmail do projeto dá conta.
-- [ ] Modelos dos três e-mails (`lib/avisos-email.ts`, mesmo visual do resumo: cartões claros): véspera ("está na pauta de
+- [x] Modelos dos três e-mails (`lib/avisos-email.ts`, mesmo visual do resumo: cartões claros): véspera ("está na pauta de
       amanhã"), no dia ("está na pauta de hoje") e resultado (placar em barras de HTML, resultado, regra de aprovação e o voto de
       cada monitorado, inclusive "não votou"). Aprovar com o usuário antes do resto.
-- [ ] Tabela `avisos` (migração 0019): conta, item (votação da pauta ou projeto), o que já foi enviado; RLS só a própria linha.
-- [ ] Botão "Receber avisos" de verdade (com a conta; sem conta, leva a `/entrar`), na votação da pauta e no projeto.
-- [ ] Envio pelo cron diário (depois da coleta): véspera e dia pela tabela `pauta`; resultado quando a votação nominal chega.
+- [x] Tabela `avisos` (migração 0019): conta, item (votação da pauta ou projeto), o que já foi enviado; RLS só a própria linha.
+- [x] Botão "Receber avisos" de verdade (com a conta; sem conta, leva a `/entrar`), na votação da pauta e no projeto.
+- [x] Envio pelo cron diário (depois da coleta): véspera e dia pela tabela `pauta`; resultado quando a votação nominal chega.
       Descadastro em todo e-mail. Privacidade em `/como-funciona`.
 - Pronto quando: o usuário marca um item real da pauta e recebe os três e-mails dele.
 
